@@ -69,11 +69,13 @@ final DateTime kSunsetDate = DateTime(2027, 7, 15);
 // then
 const bool kMovePromoPlayRefundLive = false;
 const String kBetaDemoUrl = 'https://hillelcoren.github.io/admin';
-// Redirects we control, pointing at each platform's listing of the new app
-const String kMoveAppUrlIos = 'https://invoiceninja.com/app/ios';
-const String kMoveAppUrlMac = 'https://invoiceninja.com/app/mac';
-const String kMoveAppUrlAndroid = 'https://invoiceninja.com/app/android';
-const String kMoveAppUrlWindows = 'https://invoiceninja.com/app/windows';
+// Our own download page per platform, so the store links can change after
+// this app stops getting releases: each page links that platform's listing of
+// the new app from launch day
+const String kMoveAppUrlIos = 'https://invoiceninja.com/apps/iphone-ipad/';
+const String kMoveAppUrlMac = 'https://invoiceninja.com/apps/mac/';
+const String kMoveAppUrlAndroid = 'https://invoiceninja.com/apps/android/';
+const String kMoveAppUrlWindows = 'https://invoiceninja.com/apps/windows/';
 // Where the FOSS build, the one installed from F-Droid, points instead
 const String kBetaFDroidUrl =
     'https://f-droid.org/packages/com.invoiceninja.admin/';
