@@ -1454,9 +1454,8 @@ void _showAbout(BuildContext context) async {
                     );
                   },
                   onLongPress: () async {
-                    // The only way into UpgradeDialog's purchase UI, on
-                    // purpose: plans aren't sold in this app any more, and
-                    // this keeps a debug path to test delivery with
+                    // A debug path straight into UpgradeDialog's purchase
+                    // UI, also once plans aren't sold here (kSellsPlans)
                     if (!kReleaseMode && supportsInAppPurchase()) {
                       showDialog<void>(
                         context: context,

@@ -18,6 +18,7 @@ import 'package:invoiceninja_flutter/redux/ui/pref_state.dart';
 import 'package:invoiceninja_flutter/ui/app/beta_promo/beta_promo_controller.dart';
 import 'package:invoiceninja_flutter/ui/app/beta_promo/beta_promo_dialog.dart';
 import 'package:invoiceninja_flutter/ui/app/beta_promo/beta_promo_strings.dart';
+import 'package:invoiceninja_flutter/ui/app/upgrade_dialog.dart';
 import 'package:invoiceninja_flutter/utils/app_review.dart';
 import 'package:invoiceninja_flutter/utils/localization.dart';
 
@@ -108,9 +109,8 @@ void openStoreSubscriptions() {
   }
 }
 
-/// Plans are no longer sold in this app, new ones are bought in the new app.
-/// An existing store subscription can still be managed, and restored from
-/// account management.
+/// Sells a plan in the store while [kSellsPlans], else points a free plan to
+/// the new app. An existing store subscription can always be managed there.
 void initiatePurchase() {
   final context = navigatorKey.currentContext!;
   final store = StoreProvider.of<AppState>(context);
@@ -125,6 +125,8 @@ void initiatePurchase() {
     } else if (state.isProPlan) {
       // Not the portal, the stores don't allow pointing to another way to pay
       _showManagePlanDialog(context, state);
+    } else if (kSellsPlans) {
+      showDialog<void>(context: context, builder: (context) => UpgradeDialog());
     } else {
       // A free plan tapping Upgrade, so the prompt says where plans are sold
       showBetaPromoDialog(isManual: true, isUpgrade: true);
