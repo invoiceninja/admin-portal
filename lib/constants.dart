@@ -68,6 +68,11 @@ final DateTime kSunsetDate = DateTime(2027, 7, 15);
 // that only once its migration step is live, so the sentence stays off until
 // then
 const bool kMovePromoPlayRefundLive = false;
+// Whether this app still sells plans in its stores. True while the new app
+// launches without in-app purchases. False once the new app sells them: a free
+// plan's Upgrade then opens the move prompt, and account management keeps only
+// a Restore purchases button
+const bool kSellsPlans = true;
 const String kBetaDemoUrl = 'https://hillelcoren.github.io/admin';
 // Our own download page per platform, so the store links can change after
 // this app stops getting releases: each page links that platform's listing of
