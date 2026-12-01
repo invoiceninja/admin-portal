@@ -6,10 +6,13 @@ class Constants {
 }
 
 // TODO remove version once #46609 is fixed
-const String kClientVersion = '5.0.204';
+const String kClientVersion = '5.0.206';
 const String kMinServerVersion = '5.0.4';
 
 const String kAppName = 'Invoice Ninja';
+// What this app is called on screen. Not kAppName, which also names the web
+// database and must not change.
+const String kAppDisplayName = 'Invoice Ninja Legacy';
 const String kSiteUrl = 'https://invoiceninja.com';
 const String kAppProductionUrl = 'https://invoicing.co';
 const String kAppReactUrl = 'https://app.invoicing.co';
@@ -49,41 +52,60 @@ const String kLinuxUrl = 'https://snapcraft.io/invoiceninja';
 const String kWindowsUrl =
     'https://apps.microsoft.com/store/detail/invoice-ninja/$kMicrosoftAppStoreId';
 
-// Beta of the rebuilt app, promoted from lib/ui/app/beta_promo
+// The new app, promoted from lib/ui/app/beta_promo while this one is retired
 const bool kBetaPromoEnabled = true;
 const bool kBetaPromoEnabledOnApple = true;
-// The Play listing only works for the public once a build is on an open or
-// closed testing track
 const bool kBetaPromoEnabledOnAndroid = true;
-// The web build points to the React app instead, see ImportantMessageBanner
+// This app gets no further web releases
 const bool kBetaPromoEnabledOnWeb = false;
-// The Microsoft Store listing is restricted to accounts we have added, set to
-// false if it becomes available by direct link
-const bool kBetaWindowsInviteOnly = true;
-// Installs which are never updated stop promoting these links
-final DateTime kBetaPromoEndDate = DateTime(2027, 4, 1);
+// The day this app stops being supported: the prompt counts down to it and
+// names it. Six months after the new app went live on Google Play
+// (2026-12-01). The app is retired by the server
+// (x-minimum-client-version), never by this date.
+final DateTime kSunsetDate = DateTime(2027, 6, 1);
+// The move prompt promises a Play subscriber that their Legacy subscription is
+// cancelled and refunded once they buy in the new app. The hosted billing does
+// that only once its migration step is live, so the sentence stays off until
+// then
+const bool kMovePromoPlayRefundLive = false;
+// Whether this app still sells plans in each store (read through
+// sellsPlans()). True until the new app sells them in that store: then a free
+// plan's Upgrade opens the move prompt, and account management keeps only a
+// Restore purchases button. Google Play stopped in 5.0.206, the new Android
+// app selling from its launch (2026-12-01); the App Store follows once the new
+// Apple app is live
+const bool kSellsPlansOnApple = true;
+const bool kSellsPlansOnAndroid = false;
 const String kBetaDemoUrl = 'https://hillelcoren.github.io/admin';
-const String kBetaTestFlightUrl = 'https://testflight.apple.com/join/YY1BZ7uR';
-const String kBetaGooglePlayUrl =
-    'https://play.google.com/apps/testing/com.invoiceninja.admin';
+// Our own download page per platform, so the store links can change after
+// this app stops getting releases: each page links that platform's listing of
+// the new app from launch day
+const String kMoveAppUrlIos = 'https://invoiceninja.com/apps/iphone-ipad/';
+const String kMoveAppUrlMac = 'https://invoiceninja.com/apps/mac/';
+// The new app's Play listing itself, now that it is live: on Android it opens
+// straight in the Play Store app. The referrer is Play Console's campaign tag,
+// so installs from this prompt show up in its acquisition report
+const String kMoveAppUrlAndroid =
+    'https://play.google.com/store/apps/details?id=com.invoiceninja.admin'
+    '&referrer=utm_source%3Dlegacy_app%26utm_medium%3Dmove_prompt';
+const String kMoveAppUrlWindows = 'https://invoiceninja.com/apps/windows/';
 // Where the FOSS build, the one installed from F-Droid, points instead
 const String kBetaFDroidUrl =
     'https://f-droid.org/packages/com.invoiceninja.admin/';
-const String kBetaWindowsUrl =
-    'https://apps.microsoft.com/detail/restricted/9NG93WNXN797';
 const String kBetaAppImageUrl =
-    'https://github.com/invoiceninja/flutter/releases';
+    'https://github.com/invoiceninja/app/releases/latest';
+// For a hosted account on a device below the new app's minimum OS version, a
+// selfhosted one uses its own server
+const String kMoveWebAppUrl = kAppReactUrl;
 const String kBetaContactEmail = 'contact@invoiceninja.com';
-const String kBetaSnapConnectCommand =
-    'sudo snap connect invoiceninja:password-manager-service';
-const String kBetaSnapRefreshCommand =
-    'sudo snap refresh invoiceninja --edge && $kBetaSnapConnectCommand';
-const String kBetaSnapInstallCommand =
-    'sudo snap install invoiceninja --edge && $kBetaSnapConnectCommand';
-const String kBetaSnapRevertCommand = 'sudo snap refresh invoiceninja --stable';
-// What the beta is called once installed
-const String kBetaAppNameMobile = 'Ninja Beta';
-const String kBetaAppNameWindows = 'Invoice Ninja - Beta';
+// Where an existing store subscription to this app is managed, iOS opens its
+// own settings sheet
+const String kPlaySubscriptionsUrl =
+    'https://play.google.com/store/account/subscriptions';
+const String kAppleSubscriptionsUrl =
+    'https://apps.apple.com/account/subscriptions';
+// What the new app is called once installed, on every platform
+const String kNewAppName = 'Invoice Ninja';
 
 const String kSlackUrl = 'http://slack.invoiceninja.com';
 const String kGitHubUrl = 'https://github.com/invoiceninja';
@@ -150,11 +172,19 @@ const String kSharedPrefHeight = 'height';
 const String kSharedPrefMaximized = 'maximized';
 const String kSharedPrefHostOverride = 'host_override';
 const String kSharedPrefCompanyId = 'company_id';
-const String kSharedPrefBetaPromoCloses = 'beta_promo_closes';
-const String kSharedPrefBetaPromoNextAt = 'beta_promo_next_at';
-const String kSharedPrefBetaPromoDone = 'beta_promo_done';
-const String kSharedPrefBetaPromoEngaged = 'beta_promo_engaged';
-const String kSharedPrefBetaPromoWindowsEmail = 'beta_promo_windows_email';
+// New names rather than the beta invitation's, so the prompt comes back for
+// users who closed or accepted that
+const String kSharedPrefMovePromoShownAt = 'move_promo_shown_at';
+const String kSharedPrefMovePromoEngaged = 'move_promo_engaged';
+// The beta invitation's state, deleted at start-up. The Windows one held the
+// email address the user asked to be invited with.
+const List<String> kSharedPrefBetaPromoKeys = [
+  'beta_promo_closes',
+  'beta_promo_next_at',
+  'beta_promo_done',
+  'beta_promo_engaged',
+  'beta_promo_windows_email',
+];
 
 const String kProductProPlanMonth = 'pro_plan';
 const String kProductEnterprisePlanMonth_2 = 'enterprise_plan';

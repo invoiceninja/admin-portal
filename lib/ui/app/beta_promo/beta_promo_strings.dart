@@ -1,67 +1,73 @@
-/// Copy for the beta invitation.
+/// Copy for the move to the new app: the prompt, the sidebar row and the
+/// dashboard card, the restore-only purchase dialog, and the screen shown once
+/// the server retires this app.
 ///
-/// Kept apart from i18n.dart: these translations are not in Transifex so a
-/// sync would drop them, and the whole feature is removed once the new app
-/// replaces this one.
+/// In English and in the languages the old beta invite was translated into
+/// (German, French, Spanish, Italian, Dutch and Brazilian Portuguese, with
+/// their regional variants), each one complete, and every other locale reads
+/// English. All of them read left to right, so every surface built from it is
+/// laid out left to right and takes nothing from AppLocalization: it is never
+/// half one language. Kept apart from i18n.dart, these strings are not in
+/// Transifex and the whole feature is removed with this app.
+library;
+
+import 'package:invoiceninja_flutter/redux/app/app_state.dart';
+import 'package:invoiceninja_flutter/redux/company/company_selectors.dart';
+
 enum BetaStr {
   pillNew,
-  headline,
-  sub,
-  subKeep,
-  offlineTitle,
-  offlineBody,
-  dashboardTitle,
-  dashboardBody,
-  designerTitle,
-  designerBody,
-  tasksTitle,
-  tasksBody,
-  tabsTitle,
-  tabsBody,
-  receiptTitle,
-  receiptBody,
-  callsTitle,
-  callsBody,
-  bigTitle,
-  bigBody,
-  getBeta,
-  captionApple,
-  captionAndroid,
-  captionFDroid,
-  captionWindows,
-  captionLinux,
+  moveTitle,
+  dataTitle,
+  dataBody,
+  dataBodySelfHosted,
+  newAppTitle,
+  newAppBody,
+  newAppSelfHosted,
+  bothTitle,
+  bothBody,
+  bothBodyAfter,
+  planBody,
+  upgradeNote,
+  playRefund,
+  feedbackTitle,
+  feedbackBody,
+  contactUs,
+  getNewApp,
+  belowFloor,
+  openInBrowser,
+  openWebApp,
+  signInSub,
+  passwordHint,
+  email,
+  setPassword,
+  copiedToClipboard,
+  cardBody,
+  managePlan,
+  subscriptionInStore,
+  retiredTitle,
+  retiredBody,
+  retiredBodySelfHosted,
+  retiredPlan,
+  manageSubscription,
+  signOut,
+  changeServer,
+  restorePurchases,
+  restoreBody,
+  restoreChecking,
+  restoreNoneFound,
+  storeUnavailable,
+  purchaseLinked,
+  purchaseNotApplied,
   chipsLabel,
-  winIntro,
-  winField,
-  winRequest,
-  winSent,
-  winOpenStore,
-  winFailed,
-  winOpenEmail,
-  winChange,
-  winSelfHosted,
-  winInvalid,
-  snapIntro,
-  snapNote,
-  keepBoth,
-  appImage,
-  appImageCaption,
-  orSnap,
-  thenSignIn,
   qrCaption,
   qrCaptionApple,
   demo,
   remindLater,
-  dontShow,
   stepTitle,
-  stepSub,
   serverUrl,
   apiSecret,
   appName,
-  passwordHint,
   openAgain,
-  entryTitle,
-  cardBody,
   launchFailed,
   close,
   copy,
@@ -72,107 +78,111 @@ enum BetaStr {
 class BetaPromoStrings {
   const BetaPromoStrings(this.localeCode);
 
+  /// The copy for the language [state] shows the app in.
+  BetaPromoStrings.of(AppState state) : this(localeSelector(state));
+
   final String localeCode;
 
-  // Regional locales read their base language before falling back to English
+  // Regional locales read their base language
   static const Map<String, String> _baseLocales = {
-    'en_GB': 'en',
     'fr_CA': 'fr',
     'fr_CH': 'fr',
     'es_ES': 'es',
     'pt_PT': 'pt_BR',
   };
 
-  bool get isTranslated =>
-      _values.containsKey(localeCode) || _baseLocales.containsKey(localeCode);
+  /// The locale this copy is read in: the user's, or its base language, only
+  /// when that one carries every string, else English, so a surface is never
+  /// half one language and half another. A string added without its
+  /// translations turns those languages back to English until they have it.
+  String get sourceLocale {
+    for (final code in [localeCode, _baseLocales[localeCode]]) {
+      final values = _values[code];
+      if (code != null &&
+          values != null &&
+          values.length == BetaStr.values.length) {
+        return code;
+      }
+    }
 
-  String get(BetaStr key) =>
-      _values[localeCode]?[key] ??
-      _values[_baseLocales[localeCode]]?[key] ??
-      _values['en']![key]!;
+    return 'en';
+  }
+
+  String get(BetaStr key) => _values[sourceLocale]![key]!;
 
   static const Map<String, Map<BetaStr, String>> _values = {
     'en': {
       BetaStr.pillNew: 'New',
-      BetaStr.headline: 'Meet the new Invoice Ninja',
-      BetaStr.sub:
-          "It's the same account and the same data, so there's nothing to move.",
-      BetaStr.subKeep: 'Keep this app while you try it.',
-      BetaStr.offlineTitle: 'Works offline',
-      BetaStr.offlineBody:
-          "Create and edit without a connection. Changes sync when you're back online.",
-      BetaStr.dashboardTitle: 'A dashboard that shows what to chase',
-      BetaStr.dashboardBody:
-          'Past due, due soon and expiring quotes come first, each with one-tap actions.',
-      BetaStr.designerTitle: 'Design invoices visually',
-      BetaStr.designerBody:
-          'Drag blocks onto the page and watch your invoice take shape. No code.',
-      BetaStr.tasksTitle: 'Tasks by day, week or month',
-      BetaStr.tasksBody:
-          'Daily, weekly and calendar views alongside the list and board.',
-      BetaStr.tabsTitle: 'One-click status tabs',
-      BetaStr.tabsBody:
-          'Draft, Unpaid and Past Due above your lists, with counts in the menu.',
-      BetaStr.receiptTitle: 'Receipt to expense in one share',
-      BetaStr.receiptBody:
-          'Share a photo or PDF from any app and a new expense opens with it attached.',
-      BetaStr.callsTitle: 'Log every call',
-      BetaStr.callsBody:
-          "After a call, save who you spoke to and what was said on the client's record.",
-      BetaStr.bigTitle: 'Built for big accounts',
-      BetaStr.bigBody:
-          "Records load as you go, so you're working right away instead of waiting for a full download.",
-      BetaStr.getBeta: 'Get the beta',
-      BetaStr.captionApple:
-          "Opens TestFlight, Apple's free app for trying beta versions.",
-      BetaStr.captionAndroid:
-          'Tap "Become a tester", then install it from Google Play.',
-      BetaStr.captionFDroid:
-          'Opens F-Droid. Install it there, then sign in with the account you use here.',
-      BetaStr.captionWindows:
-          'Invite-only on the Microsoft Store for now. Requesting access takes a few seconds.',
-      BetaStr.captionLinux: 'Available as a snap or an AppImage.',
+      BetaStr.moveTitle: 'Invoice Ninja has a new app',
+      BetaStr.dataTitle: "Your data is safe and doesn't move",
+      BetaStr.dataBody:
+          'Everything is stored in your Invoice Ninja account in the cloud, not in this app. Installing the new app changes nothing about your clients, invoices, payments or settings.',
+      BetaStr.dataBodySelfHosted:
+          'Everything is stored on your server, not in this app. Installing the new app changes nothing about your clients, invoices, payments or settings.',
+      BetaStr.newAppTitle: 'You only need the new app',
+      BetaStr.newAppBody:
+          'Install it on your phone or computer and sign in with the same account. Everything is there.',
+      BetaStr.newAppSelfHosted: 'Enter your server URL (and secret) again.',
+      BetaStr.bothTitle: 'Use both side by side while you adjust',
+      BetaStr.bothBody:
+          'Both apps work on the same account at the same time until :date, so you can switch at your own pace.',
+      BetaStr.bothBodyAfter:
+          'Support for this app ended on :date and it can stop working at any time, so switch as soon as you can.',
+      BetaStr.planBody:
+          'Your plan and subscription carry over; nothing to buy again.',
+      BetaStr.upgradeNote: 'New plans are bought in the new Invoice Ninja app.',
+      BetaStr.playRefund:
+          "If you buy a plan in the new app, we'll cancel your Legacy subscription and refund its unused time.",
+      BetaStr.feedbackTitle: "Tell us what you'd change",
+      BetaStr.feedbackBody:
+          "If something works differently than you'd like, or you miss something from the old app, contact us and we'll look at it.",
+      BetaStr.contactUs: 'Contact us',
+      BetaStr.getNewApp: 'Get the new app',
+      BetaStr.belowFloor:
+          "Your device can't run the new app; use it in your browser.",
+      BetaStr.openInBrowser: 'Open in your browser',
+      BetaStr.openWebApp: 'Open the new app',
+      BetaStr.signInSub:
+          'Sign in to the new app with the account you use here. Your data will be waiting.',
+      BetaStr.passwordHint:
+          "You sign in here without a password. If the new app doesn't offer the same sign-in on your device, use your email and a password.",
+      BetaStr.email: 'Email',
+      BetaStr.setPassword: 'Set password',
+      BetaStr.copiedToClipboard: 'Copied :value to the clipboard',
+      BetaStr.cardBody: 'Invoice Ninja has a new app. Same account, same data.',
+      // Shown on a store build for a plan billed on the web, which neither app
+      // can change in-app; same words as the new app's Plan screen
+      BetaStr.managePlan: 'Your plan is managed on the web.',
+      BetaStr.subscriptionInStore:
+          'Your plan is a subscription from the store you bought it in. Manage it there.',
+      BetaStr.retiredTitle: 'This app has been retired',
+      BetaStr.retiredBody:
+          'Your data is safe in your account. Install the new Invoice Ninja app and sign in with the same account.',
+      BetaStr.retiredBodySelfHosted:
+          'Your data is safe on your server. Install the new Invoice Ninja app and sign in to your server again.',
+      BetaStr.retiredPlan: 'Your plan carries over, so keep your subscription.',
+      BetaStr.manageSubscription: 'Manage subscription',
+      BetaStr.signOut: 'Sign out',
+      BetaStr.changeServer: 'Change server',
+      BetaStr.restorePurchases: 'Restore purchases',
+      BetaStr.restoreBody:
+          'Restore a subscription you bought in this app so it applies to your account. New plans are bought in the new Invoice Ninja app.',
+      BetaStr.restoreChecking: 'Checking with the store...',
+      BetaStr.restoreNoneFound: 'No subscription to restore was found.',
+      BetaStr.storeUnavailable: "The store isn't available on this device.",
+      BetaStr.purchaseLinked: 'Your subscription is linked to this account.',
+      BetaStr.purchaseNotApplied:
+          "The purchase couldn't be applied to your account.",
       BetaStr.chipsLabel: 'Get it for',
-      BetaStr.winIntro:
-          "The Windows beta is invite-only on the Microsoft Store for now. Send us your Microsoft account email and we'll add you.",
-      BetaStr.winField: 'Microsoft account email',
-      BetaStr.winRequest: 'Request access',
-      BetaStr.winSent:
-          "Request sent. We'll email you at :email once you're added. Then install it from the Store.",
-      BetaStr.winOpenStore: 'Open Microsoft Store',
-      BetaStr.winFailed:
-          "We couldn't send that from here. Email :contact with your Microsoft account address instead.",
-      BetaStr.winOpenEmail: 'Open email app',
-      BetaStr.winChange: 'Use a different address',
-      BetaStr.winSelfHosted:
-          "Sent through your server's own email. If you don't hear back, write to :contact.",
-      BetaStr.winInvalid: 'Enter a valid email address',
-      BetaStr.snapIntro:
-          'Copy this command, quit Invoice Ninja, then paste it into a terminal.',
-      BetaStr.snapNote:
-          'This replaces this app with the beta. To go back, run:',
-      BetaStr.keepBoth: 'Want to keep both? Download the AppImage instead.',
-      BetaStr.appImage: 'Download the AppImage',
-      BetaStr.appImageCaption: 'Runs beside this app, no installer.',
-      BetaStr.orSnap: 'Or install the snap:',
-      BetaStr.thenSignIn: 'Then sign in with :email.',
       BetaStr.qrCaption: 'Scan to get it on your phone',
       BetaStr.qrCaptionApple: 'Scan to get it on iPhone or iPad',
       BetaStr.demo: 'Try the live demo',
       BetaStr.remindLater: 'Remind me later',
-      BetaStr.dontShow: "Don't show again",
       BetaStr.stepTitle: 'One more step',
-      BetaStr.stepSub:
-          'Sign in to the beta with the account you use here. Your data will be waiting.',
       BetaStr.serverUrl: 'Server URL',
       BetaStr.apiSecret: 'Add your API secret too, if your server uses one.',
       BetaStr.appName: 'On your device it\'s called ":name".',
-      BetaStr.passwordHint:
-          "You sign in here without a password. If the beta doesn't offer the same sign-in on your device, use your email and a password.",
       BetaStr.openAgain: 'Open the store again',
-      BetaStr.entryTitle: 'Try the new app',
-      BetaStr.cardBody:
-          'The new Invoice Ninja is in beta. Same account, same data.',
       BetaStr.launchFailed: "Couldn't open that link. Copy it instead:",
       BetaStr.close: 'Close',
       BetaStr.copy: 'Copy',
@@ -181,88 +191,82 @@ class BetaPromoStrings {
     },
     'de': {
       BetaStr.pillNew: 'Neu',
-      BetaStr.headline: 'Lernen Sie das neue Invoice Ninja kennen',
-      BetaStr.sub:
-          'Gleiches Konto, gleiche Daten – es muss nichts übertragen werden.',
-      BetaStr.subKeep: 'Diese App können Sie währenddessen weiter nutzen.',
-      BetaStr.offlineTitle: 'Funktioniert offline',
-      BetaStr.offlineBody:
-          'Ohne Verbindung erstellen und bearbeiten. Änderungen werden synchronisiert, sobald Sie wieder online sind.',
-      BetaStr.dashboardTitle: 'Eine Übersicht, die zeigt, was ansteht',
-      BetaStr.dashboardBody:
-          'Überfälliges, bald Fälliges und ablaufende Angebote stehen ganz oben, jeweils mit direkten Aktionen.',
-      BetaStr.designerTitle: 'Rechnungen visuell gestalten',
-      BetaStr.designerBody:
-          'Ziehen Sie Bausteine auf die Seite und sehen Sie, wie Ihre Rechnung entsteht. Ganz ohne Code.',
-      BetaStr.tasksTitle: 'Zeiterfassung nach Tag, Woche oder Monat',
-      BetaStr.tasksBody:
-          'Tages-, Wochen- und Kalenderansicht zusätzlich zu Liste und Kanban.',
-      BetaStr.tabsTitle: 'Status-Tabs mit einem Klick',
-      BetaStr.tabsBody:
-          'Entwurf, Unbezahlt und Überfällig über Ihren Listen, mit Zählern im Menü.',
-      BetaStr.receiptTitle: 'Vom Beleg zur Ausgabe in einem Schritt',
-      BetaStr.receiptBody:
-          'Teilen Sie ein Foto oder PDF aus einer beliebigen App, und eine neue Ausgabe öffnet sich mit dem Anhang.',
-      BetaStr.callsTitle: 'Jeden Anruf festhalten',
-      BetaStr.callsBody:
-          'Halten Sie nach einem Anruf im Kundendatensatz fest, mit wem Sie gesprochen haben und worum es ging.',
-      BetaStr.bigTitle: 'Für große Konten gemacht',
-      BetaStr.bigBody:
-          'Datensätze werden nach und nach geladen. Sie können sofort arbeiten, statt auf einen vollständigen Download zu warten.',
-      BetaStr.getBeta: 'Beta installieren',
-      BetaStr.captionApple:
-          'Öffnet TestFlight, Apples kostenlose App zum Testen von Beta-Versionen.',
-      BetaStr.captionAndroid:
-          'Treten Sie dem Testprogramm bei und installieren Sie die App dann über Google Play.',
-      BetaStr.captionFDroid:
-          'Öffnet F-Droid. Installieren Sie die App dort und melden Sie sich mit dem Konto an, das Sie hier verwenden.',
-      BetaStr.captionWindows:
-          'Im Microsoft Store derzeit nur auf Einladung. Die Anfrage dauert nur wenige Sekunden.',
-      BetaStr.captionLinux: 'Als Snap oder AppImage verfügbar.',
+      BetaStr.moveTitle: 'Invoice Ninja hat eine neue App',
+      BetaStr.dataTitle: 'Ihre Daten sind sicher und bleiben, wo sie sind',
+      BetaStr.dataBody:
+          'Alles ist in Ihrem Invoice Ninja-Konto in der Cloud gespeichert, nicht in dieser App. Die Installation der neuen App ändert nichts an Ihren Kunden, Rechnungen, Zahlungen oder Einstellungen.',
+      BetaStr.dataBodySelfHosted:
+          'Alles ist auf Ihrem Server gespeichert, nicht in dieser App. Die Installation der neuen App ändert nichts an Ihren Kunden, Rechnungen, Zahlungen oder Einstellungen.',
+      BetaStr.newAppTitle: 'Sie brauchen nur die neue App',
+      BetaStr.newAppBody:
+          'Installieren Sie sie auf Ihrem Smartphone oder Computer und melden Sie sich mit demselben Konto an. Alles ist da.',
+      BetaStr.newAppSelfHosted:
+          'Geben Sie Ihre Server-URL (und das Secret) erneut ein.',
+      BetaStr.bothTitle:
+          'Nutzen Sie beide parallel, während Sie sich umstellen',
+      BetaStr.bothBody:
+          'Beide Apps funktionieren bis zum :date gleichzeitig mit demselben Konto, sodass Sie in Ihrem eigenen Tempo wechseln können.',
+      BetaStr.bothBodyAfter:
+          'Der Support für diese App endete am :date und sie kann jederzeit aufhören zu funktionieren. Wechseln Sie deshalb so bald wie möglich.',
+      BetaStr.planBody:
+          'Ihr Tarif und Ihr Abonnement werden übernommen; Sie müssen nichts erneut kaufen.',
+      BetaStr.upgradeNote:
+          'Neue Tarife werden in der neuen Invoice Ninja-App gekauft.',
+      BetaStr.playRefund:
+          'Wenn Sie in der neuen App einen Tarif kaufen, kündigen wir Ihr Legacy-Abonnement und erstatten die nicht genutzte Zeit.',
+      BetaStr.feedbackTitle: 'Sagen Sie uns, was Sie ändern würden',
+      BetaStr.feedbackBody:
+          'Wenn etwas anders funktioniert, als Sie es möchten, oder Ihnen etwas aus der alten App fehlt, kontaktieren Sie uns und wir sehen es uns an.',
+      BetaStr.contactUs: 'Kontaktieren Sie uns',
+      BetaStr.getNewApp: 'Neue App holen',
+      BetaStr.belowFloor:
+          'Die neue App läuft nicht auf Ihrem Gerät; nutzen Sie sie im Browser.',
+      BetaStr.openInBrowser: 'Im Browser öffnen',
+      BetaStr.openWebApp: 'Neue App öffnen',
+      BetaStr.signInSub:
+          'Melden Sie sich in der neuen App mit dem Konto an, das Sie hier verwenden. Ihre Daten warten dort auf Sie.',
+      BetaStr.passwordHint:
+          'Hier melden Sie sich ohne Passwort an. Falls die neue App auf Ihrem Gerät nicht dieselbe Anmeldung anbietet, verwenden Sie Ihre E-Mail-Adresse und ein Passwort.',
+      BetaStr.email: 'E-Mail',
+      BetaStr.setPassword: 'Passwort festlegen',
+      BetaStr.copiedToClipboard: ':value in die Zwischenablage kopiert',
+      BetaStr.cardBody:
+          'Invoice Ninja hat eine neue App. Dasselbe Konto, dieselben Daten.',
+      BetaStr.managePlan: 'Ihr Tarif wird im Web verwaltet.',
+      BetaStr.subscriptionInStore:
+          'Ihr Tarif ist ein Abonnement aus dem Store, in dem Sie ihn gekauft haben. Verwalten Sie ihn dort.',
+      BetaStr.retiredTitle: 'Diese App wurde eingestellt',
+      BetaStr.retiredBody:
+          'Ihre Daten sind sicher in Ihrem Konto. Installieren Sie die neue Invoice Ninja-App und melden Sie sich mit demselben Konto an.',
+      BetaStr.retiredBodySelfHosted:
+          'Ihre Daten sind sicher auf Ihrem Server. Installieren Sie die neue Invoice Ninja-App und melden Sie sich erneut bei Ihrem Server an.',
+      BetaStr.retiredPlan:
+          'Ihr Tarif wird übernommen, behalten Sie also Ihr Abonnement.',
+      BetaStr.manageSubscription: 'Abonnement verwalten',
+      BetaStr.signOut: 'Abmelden',
+      BetaStr.changeServer: 'Server wechseln',
+      BetaStr.restorePurchases: 'Käufe wiederherstellen',
+      BetaStr.restoreBody:
+          'Stellen Sie ein in dieser App gekauftes Abonnement wieder her, damit es für Ihr Konto gilt. Neue Tarife werden in der neuen Invoice Ninja-App gekauft.',
+      BetaStr.restoreChecking: 'Store wird abgefragt...',
+      BetaStr.restoreNoneFound:
+          'Es wurde kein Abonnement zum Wiederherstellen gefunden.',
+      BetaStr.storeUnavailable:
+          'Der Store ist auf diesem Gerät nicht verfügbar.',
+      BetaStr.purchaseLinked: 'Ihr Abonnement ist mit diesem Konto verknüpft.',
+      BetaStr.purchaseNotApplied:
+          'Der Kauf konnte nicht auf Ihr Konto angewendet werden.',
       BetaStr.chipsLabel: 'Verfügbar für',
-      BetaStr.winIntro:
-          'Die Windows-Beta ist im Microsoft Store derzeit nur auf Einladung verfügbar. Senden Sie uns die E-Mail-Adresse Ihres Microsoft-Kontos, und wir schalten Sie frei.',
-      BetaStr.winField: 'E-Mail-Adresse des Microsoft-Kontos',
-      BetaStr.winRequest: 'Zugang anfordern',
-      BetaStr.winSent:
-          'Anfrage gesendet. Wir schreiben Ihnen an :email, sobald Sie freigeschaltet sind. Danach installieren Sie die App über den Store.',
-      BetaStr.winOpenStore: 'Microsoft Store öffnen',
-      BetaStr.winFailed:
-          'Das Senden von hier aus hat nicht geklappt. Schreiben Sie stattdessen eine E-Mail mit der Adresse Ihres Microsoft-Kontos an :contact.',
-      BetaStr.winOpenEmail: 'E-Mail-App öffnen',
-      BetaStr.winChange: 'Andere Adresse verwenden',
-      BetaStr.winSelfHosted:
-          'Über den E-Mail-Versand Ihres eigenen Servers gesendet. Falls Sie nichts hören, schreiben Sie an :contact.',
-      BetaStr.winInvalid: 'Bitte eine gültige E-Mail-Adresse eingeben',
-      BetaStr.snapIntro:
-          'Kopieren Sie diesen Befehl, beenden Sie Invoice Ninja und fügen Sie ihn dann in ein Terminal ein.',
-      BetaStr.snapNote:
-          'Dadurch wird diese App durch die Beta ersetzt. Zurück geht es mit:',
-      BetaStr.keepBoth:
-          'Beide behalten? Laden Sie stattdessen das AppImage herunter.',
-      BetaStr.appImage: 'AppImage herunterladen',
-      BetaStr.appImageCaption:
-          'Läuft neben dieser App. Keine Installation nötig.',
-      BetaStr.orSnap: 'Oder das Snap installieren:',
-      BetaStr.thenSignIn: 'Melden Sie sich danach mit :email an.',
       BetaStr.qrCaption: 'Scannen und aufs Smartphone holen',
       BetaStr.qrCaptionApple: 'Scannen und auf iPhone oder iPad holen',
       BetaStr.demo: 'Live-Demo ausprobieren',
       BetaStr.remindLater: 'Später erinnern',
-      BetaStr.dontShow: 'Nicht mehr anzeigen',
       BetaStr.stepTitle: 'Nur noch ein Schritt',
-      BetaStr.stepSub:
-          'Melden Sie sich in der Beta mit dem Konto an, das Sie hier nutzen. Ihre Daten sind schon da.',
       BetaStr.serverUrl: 'Server-URL',
       BetaStr.apiSecret:
           'Falls Ihr Server ein API-Secret verwendet, geben Sie es ebenfalls ein.',
       BetaStr.appName: 'Auf Ihrem Gerät heißt die App „:name“.',
-      BetaStr.passwordHint:
-          'Sie melden sich hier ohne Passwort an. Falls die Beta diese Anmeldung auf Ihrem Gerät nicht anbietet, verwenden Sie Ihre E-Mail-Adresse und ein Passwort.',
       BetaStr.openAgain: 'Store erneut öffnen',
-      BetaStr.entryTitle: 'Neue App ausprobieren',
-      BetaStr.cardBody:
-          'Das neue Invoice Ninja ist als Beta verfügbar. Gleiches Konto, gleiche Daten.',
       BetaStr.launchFailed:
           'Der Link konnte nicht geöffnet werden. Kopieren Sie ihn stattdessen:',
       BetaStr.close: 'Schließen',
@@ -272,284 +276,248 @@ class BetaPromoStrings {
     },
     'fr': {
       BetaStr.pillNew: 'Nouveau',
-      BetaStr.headline: 'Découvrez le nouvel Invoice Ninja',
-      BetaStr.sub: 'Même compte, mêmes données : rien à transférer.',
-      BetaStr.subKeep: "Gardez cette application pendant que vous l'essayez.",
-      BetaStr.offlineTitle: 'Fonctionne hors ligne',
-      BetaStr.offlineBody:
-          'Créez et modifiez sans connexion. Les modifications se synchronisent dès que vous êtes de nouveau en ligne.',
-      BetaStr.dashboardTitle:
-          "Un tableau de bord qui montre ce qu'il faut relancer",
-      BetaStr.dashboardBody:
-          'Factures en retard, échéances proches et devis qui expirent apparaissent en premier, avec des actions en un geste.',
-      BetaStr.designerTitle: 'Concevez vos factures visuellement',
-      BetaStr.designerBody:
-          'Faites glisser des blocs sur la page et regardez votre facture prendre forme. Sans code.',
-      BetaStr.tasksTitle: 'Tâches par jour, semaine ou mois',
-      BetaStr.tasksBody:
-          'Vues quotidienne, hebdomadaire et calendrier, en plus de la liste et du tableau.',
-      BetaStr.tabsTitle: 'Onglets de statut en un clic',
-      BetaStr.tabsBody:
-          'Brouillon, Non payé et En retard au-dessus de vos listes, avec des compteurs dans le menu.',
-      BetaStr.receiptTitle: 'Du reçu à la dépense en un partage',
-      BetaStr.receiptBody:
-          "Partagez une photo ou un PDF depuis n'importe quelle application : une nouvelle dépense s'ouvre avec la pièce jointe.",
-      BetaStr.callsTitle: 'Consignez chaque appel',
-      BetaStr.callsBody:
-          'Après un appel, notez dans la fiche du client à qui vous avez parlé et ce qui a été dit.',
-      BetaStr.bigTitle: 'Conçu pour les gros comptes',
-      BetaStr.bigBody:
-          'Les données se chargent au fur et à mesure : vous travaillez tout de suite, sans attendre un téléchargement complet.',
-      BetaStr.getBeta: 'Obtenir la bêta',
-      BetaStr.captionApple:
-          "Ouvre TestFlight, l'application gratuite d'Apple pour essayer les versions bêta.",
-      BetaStr.captionAndroid:
-          "Rejoignez le programme de test, puis installez l'application depuis Google Play.",
-      BetaStr.captionFDroid:
-          "Ouvre F-Droid. Installez l'application, puis connectez-vous avec le compte que vous utilisez ici.",
-      BetaStr.captionWindows:
-          "Sur invitation dans le Microsoft Store pour l'instant. La demande ne prend que quelques secondes.",
-      BetaStr.captionLinux: 'Disponible en snap ou en AppImage.',
+      BetaStr.moveTitle: 'Invoice Ninja a une nouvelle application',
+      BetaStr.dataTitle:
+          'Vos données sont en sécurité et restent où elles sont',
+      BetaStr.dataBody:
+          'Tout est stocké dans votre compte Invoice Ninja dans le cloud, pas dans cette application. Installer la nouvelle application ne change rien à vos clients, factures, paiements ou paramètres.',
+      BetaStr.dataBodySelfHosted:
+          'Tout est stocké sur votre serveur, pas dans cette application. Installer la nouvelle application ne change rien à vos clients, factures, paiements ou paramètres.',
+      BetaStr.newAppTitle: "Vous n'avez besoin que de la nouvelle application",
+      BetaStr.newAppBody:
+          'Installez-la sur votre téléphone ou votre ordinateur et connectez-vous avec le même compte. Tout y est.',
+      BetaStr.newAppSelfHosted:
+          "Saisissez à nouveau l'URL de votre serveur (et le secret).",
+      BetaStr.bothTitle:
+          'Utilisez les deux en parallèle le temps de vous adapter',
+      BetaStr.bothBody:
+          "Les deux applications fonctionnent avec le même compte en même temps jusqu'au :date, vous pouvez donc changer à votre rythme.",
+      BetaStr.bothBodyAfter:
+          'Le support de cette application a pris fin le :date et elle peut cesser de fonctionner à tout moment, alors changez dès que possible.',
+      BetaStr.planBody:
+          'Votre plan et votre abonnement sont conservés ; rien à racheter.',
+      BetaStr.upgradeNote:
+          "Les nouveaux plans s'achètent dans la nouvelle application Invoice Ninja.",
+      BetaStr.playRefund:
+          'Si vous achetez un plan dans la nouvelle application, nous résilierons votre abonnement Legacy et rembourserons la période non utilisée.',
+      BetaStr.feedbackTitle: 'Dites-nous ce que vous changeriez',
+      BetaStr.feedbackBody:
+          "Si quelque chose ne fonctionne pas comme vous le souhaitez, ou s'il vous manque quelque chose de l'ancienne application, contactez-nous et nous l'examinerons.",
+      BetaStr.contactUs: 'Nous contacter',
+      BetaStr.getNewApp: 'Obtenir la nouvelle application',
+      BetaStr.belowFloor:
+          'Votre appareil ne peut pas exécuter la nouvelle application ; utilisez-la dans votre navigateur.',
+      BetaStr.openInBrowser: 'Ouvrir dans votre navigateur',
+      BetaStr.openWebApp: 'Ouvrir la nouvelle application',
+      BetaStr.signInSub:
+          'Connectez-vous à la nouvelle application avec le compte que vous utilisez ici. Vos données vous y attendent.',
+      BetaStr.passwordHint:
+          'Ici, vous vous connectez sans mot de passe. Si la nouvelle application ne propose pas la même connexion sur votre appareil, utilisez votre adresse e-mail et un mot de passe.',
+      BetaStr.email: 'E-mail',
+      BetaStr.setPassword: 'Définir le mot de passe',
+      BetaStr.copiedToClipboard: ':value copié dans le presse-papiers',
+      BetaStr.cardBody:
+          'Invoice Ninja a une nouvelle application. Même compte, mêmes données.',
+      BetaStr.managePlan: 'Votre plan est géré sur le Web.',
+      BetaStr.subscriptionInStore:
+          "Votre plan est un abonnement du Store où vous l'avez acheté. Gérez-le depuis ce Store.",
+      BetaStr.retiredTitle: 'Cette application a été retirée',
+      BetaStr.retiredBody:
+          'Vos données sont en sécurité dans votre compte. Installez la nouvelle application Invoice Ninja et connectez-vous avec le même compte.',
+      BetaStr.retiredBodySelfHosted:
+          'Vos données sont en sécurité sur votre serveur. Installez la nouvelle application Invoice Ninja et reconnectez-vous à votre serveur.',
+      BetaStr.retiredPlan:
+          'Votre plan est conservé, gardez donc votre abonnement.',
+      BetaStr.manageSubscription: "Gérer l'abonnement",
+      BetaStr.signOut: 'Se déconnecter',
+      BetaStr.changeServer: 'Changer de serveur',
+      BetaStr.restorePurchases: 'Restaurer les achats',
+      BetaStr.restoreBody:
+          "Restaurez un abonnement acheté dans cette application pour qu'il s'applique à votre compte. Les nouveaux plans s'achètent dans la nouvelle application Invoice Ninja.",
+      BetaStr.restoreChecking: 'Vérification auprès du Store...',
+      BetaStr.restoreNoneFound: "Aucun abonnement à restaurer n'a été trouvé.",
+      BetaStr.storeUnavailable:
+          "Le Store n'est pas disponible sur cet appareil.",
+      BetaStr.purchaseLinked: 'Votre abonnement est lié à ce compte.',
+      BetaStr.purchaseNotApplied:
+          "L'achat n'a pas pu être appliqué à votre compte.",
       BetaStr.chipsLabel: 'Disponible pour',
-      BetaStr.winIntro:
-          "La bêta Windows est pour l'instant sur invitation dans le Microsoft Store. Envoyez-nous l'adresse e-mail de votre compte Microsoft et nous vous ajouterons.",
-      BetaStr.winField: 'E-mail du compte Microsoft',
-      BetaStr.winRequest: "Demander l'accès",
-      BetaStr.winSent:
-          'Demande envoyée. Nous vous écrirons à :email dès que vous serez ajouté. Installez-la ensuite depuis le Store.',
-      BetaStr.winOpenStore: 'Ouvrir le Microsoft Store',
-      BetaStr.winFailed:
-          "L'envoi depuis l'application a échoué. Écrivez plutôt à :contact en indiquant l'adresse de votre compte Microsoft.",
-      BetaStr.winOpenEmail: 'Ouvrir la messagerie',
-      BetaStr.winChange: 'Utiliser une autre adresse',
-      BetaStr.winSelfHosted:
-          'Envoyé par la messagerie de votre propre serveur. Sans réponse de notre part, écrivez à :contact.',
-      BetaStr.winInvalid: 'Saisissez une adresse e-mail valide',
-      BetaStr.snapIntro:
-          'Copiez cette commande, quittez Invoice Ninja, puis collez-la dans un terminal.',
-      BetaStr.snapNote:
-          'Cela remplace cette application par la bêta. Pour revenir en arrière, exécutez :',
-      BetaStr.keepBoth:
-          "Vous préférez garder les deux ? Téléchargez plutôt l'AppImage.",
-      BetaStr.appImage: "Télécharger l'AppImage",
-      BetaStr.appImageCaption:
-          'Fonctionne à côté de cette application. Rien à installer.',
-      BetaStr.orSnap: 'Ou installez le snap :',
-      BetaStr.thenSignIn: 'Connectez-vous ensuite avec :email.',
       BetaStr.qrCaption: "Scannez pour l'avoir sur votre téléphone",
       BetaStr.qrCaptionApple: "Scannez pour l'avoir sur iPhone ou iPad",
       BetaStr.demo: 'Essayer la démo en ligne',
       BetaStr.remindLater: 'Me le rappeler plus tard',
-      BetaStr.dontShow: 'Ne plus afficher',
       BetaStr.stepTitle: 'Encore une étape',
-      BetaStr.stepSub:
-          'Connectez-vous à la bêta avec le compte que vous utilisez ici. Vos données vous y attendent.',
       BetaStr.serverUrl: 'URL du serveur',
       BetaStr.apiSecret:
           'Ajoutez aussi votre secret API si votre serveur en utilise un.',
       BetaStr.appName: "Sur votre appareil, elle s'appelle « :name ».",
-      BetaStr.passwordHint:
-          'Vous vous connectez ici sans mot de passe. Si la bêta ne propose pas la même connexion sur votre appareil, utilisez votre e-mail et un mot de passe.',
       BetaStr.openAgain: 'Rouvrir le Store',
-      BetaStr.entryTitle: 'Essayer la nouvelle application',
-      BetaStr.cardBody:
-          'Le nouvel Invoice Ninja est en bêta. Même compte, mêmes données.',
       BetaStr.launchFailed: "Impossible d'ouvrir ce lien. Copiez-le plutôt :",
       BetaStr.close: 'Fermer',
       BetaStr.copy: 'Copier',
       BetaStr.done: 'Terminé',
       BetaStr.back: 'Retour',
     },
-    'fr_CA': {
-      BetaStr.dashboardBody:
-          'Factures en souffrance, échéances proches et soumissions qui expirent apparaissent en premier, avec des actions en un geste.',
-      BetaStr.tabsBody:
-          'Brouillon, Impayé et En souffrance au-dessus de vos listes, avec des compteurs dans le menu.',
-      BetaStr.winIntro:
-          "La bêta Windows est pour l'instant sur invitation dans le Microsoft Store. Envoyez-nous l'adresse courriel de votre compte Microsoft et nous vous ajouterons.",
-      BetaStr.winField: 'Courriel du compte Microsoft',
-      BetaStr.winInvalid: 'Saisissez une adresse courriel valide',
-      BetaStr.passwordHint:
-          'Vous vous connectez ici sans mot de passe. Si la bêta ne propose pas la même connexion sur votre appareil, utilisez votre courriel et un mot de passe.',
-    },
     'es': {
       BetaStr.pillNew: 'Nuevo',
-      BetaStr.headline: 'Conoce el nuevo Invoice Ninja',
-      BetaStr.sub:
-          'Es la misma cuenta y los mismos datos, así que no hay nada que migrar.',
-      BetaStr.subKeep: 'Conserva esta aplicación mientras lo pruebas.',
-      BetaStr.offlineTitle: 'Funciona sin conexión',
-      BetaStr.offlineBody:
-          'Crea y edita sin conexión. Los cambios se sincronizan cuando vuelves a estar en línea.',
-      BetaStr.dashboardTitle:
-          'Una pantalla de inicio que muestra qué requiere tu atención',
-      BetaStr.dashboardBody:
-          'Lo vencido, lo que vence pronto y las cotizaciones por expirar aparecen primero, con acciones de un toque.',
-      BetaStr.designerTitle: 'Diseña facturas visualmente',
-      BetaStr.designerBody:
-          'Arrastra bloques a la página y mira cómo toma forma tu factura. Sin código.',
-      BetaStr.tasksTitle: 'Tareas por día, semana o mes',
-      BetaStr.tasksBody:
-          'Vistas diaria, semanal y de calendario, además de la lista y el tablero.',
-      BetaStr.tabsTitle: 'Pestañas de estado con un clic',
-      BetaStr.tabsBody:
-          'Borrador, Sin Pagar y Vencido encima de tus listas, con contadores en el menú.',
-      BetaStr.receiptTitle: 'Del recibo al gasto con solo compartir',
-      BetaStr.receiptBody:
-          'Comparte una foto o un PDF desde cualquier aplicación y se abre un gasto nuevo con el archivo adjunto.',
-      BetaStr.callsTitle: 'Registra cada llamada',
-      BetaStr.callsBody:
-          'Después de una llamada, guarda en la ficha del cliente con quién hablaste y qué se dijo.',
-      BetaStr.bigTitle: 'Pensado para cuentas grandes',
-      BetaStr.bigBody:
-          'Los registros se cargan sobre la marcha, así que empiezas a trabajar de inmediato en lugar de esperar una descarga completa.',
-      BetaStr.getBeta: 'Obtener la beta',
-      BetaStr.captionApple:
-          'Abre TestFlight, la aplicación gratuita de Apple para probar versiones beta.',
-      BetaStr.captionAndroid:
-          'Únete al programa de pruebas y luego instálala desde Google Play.',
-      BetaStr.captionFDroid:
-          'Abre F-Droid. Instálala allí y luego inicia sesión con la cuenta que usas aquí.',
-      BetaStr.captionWindows:
-          'Por ahora, solo por invitación en Microsoft Store. Solicitar acceso lleva unos segundos.',
-      BetaStr.captionLinux: 'Disponible como snap o AppImage.',
+      BetaStr.moveTitle: 'Invoice Ninja tiene una nueva aplicación',
+      BetaStr.dataTitle: 'Tus datos están seguros y no se mueven',
+      BetaStr.dataBody:
+          'Todo se guarda en tu cuenta de Invoice Ninja en la nube, no en esta aplicación. Instalar la nueva aplicación no cambia nada de tus clientes, facturas, pagos ni configuración.',
+      BetaStr.dataBodySelfHosted:
+          'Todo se guarda en tu servidor, no en esta aplicación. Instalar la nueva aplicación no cambia nada de tus clientes, facturas, pagos ni configuración.',
+      BetaStr.newAppTitle: 'Solo necesitas la nueva aplicación',
+      BetaStr.newAppBody:
+          'Instálala en tu teléfono o en tu equipo e inicia sesión con la misma cuenta. Todo estará ahí.',
+      BetaStr.newAppSelfHosted:
+          'Vuelve a escribir la URL de tu servidor (y el secreto).',
+      BetaStr.bothTitle: 'Usa ambas a la vez mientras te adaptas',
+      BetaStr.bothBody:
+          'Las dos aplicaciones funcionan con la misma cuenta al mismo tiempo hasta el :date, así que puedes cambiar a tu ritmo.',
+      BetaStr.bothBodyAfter:
+          'El soporte de esta aplicación terminó el :date y puede dejar de funcionar en cualquier momento, así que cámbiate lo antes posible.',
+      BetaStr.planBody:
+          'Tu plan y tu suscripción se mantienen; no tienes que volver a comprar nada.',
+      BetaStr.upgradeNote:
+          'Los planes nuevos se compran en la nueva aplicación de Invoice Ninja.',
+      BetaStr.playRefund:
+          'Si compras un plan en la nueva aplicación, cancelaremos tu suscripción de Legacy y te reembolsaremos el tiempo no utilizado.',
+      BetaStr.feedbackTitle: 'Cuéntanos qué cambiarías',
+      BetaStr.feedbackBody:
+          'Si algo funciona de forma distinta a como te gustaría, o te falta algo de la aplicación anterior, contáctanos y lo revisaremos.',
+      BetaStr.contactUs: 'Contáctanos',
+      BetaStr.getNewApp: 'Obtener la nueva aplicación',
+      BetaStr.belowFloor:
+          'Tu dispositivo no puede ejecutar la nueva aplicación; úsala en tu navegador.',
+      BetaStr.openInBrowser: 'Abrir en tu navegador',
+      BetaStr.openWebApp: 'Abrir la nueva aplicación',
+      BetaStr.signInSub:
+          'Inicia sesión en la nueva aplicación con la cuenta que usas aquí. Tus datos te estarán esperando.',
+      BetaStr.passwordHint:
+          'Aquí inicias sesión sin contraseña. Si la nueva aplicación no ofrece el mismo inicio de sesión en tu dispositivo, usa tu correo electrónico y una contraseña.',
+      BetaStr.email: 'Correo electrónico',
+      BetaStr.setPassword: 'Establecer contraseña',
+      BetaStr.copiedToClipboard: 'Se copió :value al portapapeles',
+      BetaStr.cardBody:
+          'Invoice Ninja tiene una nueva aplicación. La misma cuenta, los mismos datos.',
+      BetaStr.managePlan: 'Tu plan se gestiona en la web.',
+      BetaStr.subscriptionInStore:
+          'Tu plan es una suscripción de la tienda donde lo compraste. Gestiónalo allí.',
+      BetaStr.retiredTitle: 'Esta aplicación se ha retirado',
+      BetaStr.retiredBody:
+          'Tus datos están seguros en tu cuenta. Instala la nueva aplicación de Invoice Ninja e inicia sesión con la misma cuenta.',
+      BetaStr.retiredBodySelfHosted:
+          'Tus datos están seguros en tu servidor. Instala la nueva aplicación de Invoice Ninja y vuelve a iniciar sesión en tu servidor.',
+      BetaStr.retiredPlan:
+          'Tu plan se mantiene, así que conserva tu suscripción.',
+      BetaStr.manageSubscription: 'Gestionar suscripción',
+      BetaStr.signOut: 'Cerrar sesión',
+      BetaStr.changeServer: 'Cambiar de servidor',
+      BetaStr.restorePurchases: 'Restaurar compras',
+      BetaStr.restoreBody:
+          'Restaura una suscripción que compraste en esta aplicación para que se aplique a tu cuenta. Los planes nuevos se compran en la nueva aplicación de Invoice Ninja.',
+      BetaStr.restoreChecking: 'Consultando con la tienda...',
+      BetaStr.restoreNoneFound:
+          'No se encontró ninguna suscripción para restaurar.',
+      BetaStr.storeUnavailable:
+          'La tienda no está disponible en este dispositivo.',
+      BetaStr.purchaseLinked: 'Tu suscripción está vinculada a esta cuenta.',
+      BetaStr.purchaseNotApplied: 'No se pudo aplicar la compra a tu cuenta.',
       BetaStr.chipsLabel: 'Disponible para',
-      BetaStr.winIntro:
-          'Por ahora, la beta de Windows está disponible solo por invitación en Microsoft Store. Envíanos el correo de tu cuenta de Microsoft y te daremos acceso.',
-      BetaStr.winField: 'Correo de la cuenta de Microsoft',
-      BetaStr.winRequest: 'Solicitar acceso',
-      BetaStr.winSent:
-          'Solicitud enviada. Te escribiremos a :email cuando tengas acceso. Después, instálala desde la Store.',
-      BetaStr.winOpenStore: 'Abrir Microsoft Store',
-      BetaStr.winFailed:
-          'No pudimos enviarla desde aquí. Escribe a :contact con la dirección de tu cuenta de Microsoft.',
-      BetaStr.winOpenEmail: 'Abrir aplicación de correo',
-      BetaStr.winChange: 'Usar otra dirección',
-      BetaStr.winSelfHosted:
-          'Enviado mediante el correo de tu propio servidor. Si no recibes respuesta, escribe a :contact.',
-      BetaStr.winInvalid: 'Introduce un correo electrónico válido',
-      BetaStr.snapIntro:
-          'Copia este comando, cierra Invoice Ninja y pégalo en una terminal.',
-      BetaStr.snapNote:
-          'Esto reemplaza esta aplicación por la beta. Para volver, ejecuta:',
-      BetaStr.keepBoth: '¿Prefieres conservar las dos? Descarga la AppImage.',
-      BetaStr.appImage: 'Descargar la AppImage',
-      BetaStr.appImageCaption:
-          'Funciona junto a esta aplicación. No hay nada que instalar.',
-      BetaStr.orSnap: 'O instala el snap:',
-      BetaStr.thenSignIn: 'Después, inicia sesión con :email.',
       BetaStr.qrCaption: 'Escanea para tenerla en tu teléfono',
       BetaStr.qrCaptionApple: 'Escanea para tenerla en tu iPhone o iPad',
       BetaStr.demo: 'Probar la demo en vivo',
       BetaStr.remindLater: 'Recordármelo más tarde',
-      BetaStr.dontShow: 'No volver a mostrar',
       BetaStr.stepTitle: 'Un paso más',
-      BetaStr.stepSub:
-          'Inicia sesión en la beta con la cuenta que usas aquí. Tus datos te estarán esperando.',
       BetaStr.serverUrl: 'URL del servidor',
       BetaStr.apiSecret:
           'Añade también tu secreto de API si tu servidor usa uno.',
       BetaStr.appName: 'En tu dispositivo se llama «:name».',
-      BetaStr.passwordHint:
-          'Aquí inicias sesión sin contraseña. Si la beta no ofrece el mismo inicio de sesión en tu dispositivo, usa tu correo y una contraseña.',
       BetaStr.openAgain: 'Abrir la tienda de nuevo',
-      BetaStr.entryTitle: 'Probar la nueva aplicación',
-      BetaStr.cardBody:
-          'El nuevo Invoice Ninja está en beta. La misma cuenta, los mismos datos.',
       BetaStr.launchFailed: 'No se pudo abrir el enlace. Cópialo:',
       BetaStr.close: 'Cerrar',
       BetaStr.copy: 'Copiar',
       BetaStr.done: 'Listo',
       BetaStr.back: 'Atrás',
     },
-    'es_ES': {
-      BetaStr.dashboardBody:
-          'Lo vencido, lo que vence pronto y los presupuestos a punto de caducar aparecen primero, con acciones de un toque.',
-      BetaStr.tabsBody:
-          'Borrador, Impagado y Vencido encima de tus listas, con contadores en el menú.',
-    },
     'it': {
       BetaStr.pillNew: 'Novità',
-      BetaStr.headline: 'Ecco il nuovo Invoice Ninja',
-      BetaStr.sub: "Stesso account, stessi dati: non c'è niente da trasferire.",
-      BetaStr.subKeep: 'Tieni questa app mentre lo provi.',
-      BetaStr.offlineTitle: 'Funziona offline',
-      BetaStr.offlineBody:
-          'Crea e modifica senza connessione. Le modifiche si sincronizzano quando torni online.',
-      BetaStr.dashboardTitle: 'Un pannello che mostra cosa sollecitare',
-      BetaStr.dashboardBody:
-          'Fatture scadute o in scadenza e preventivi che stanno per scadere compaiono per primi, con azioni a portata di tocco.',
-      BetaStr.designerTitle: 'Progetta le fatture visivamente',
-      BetaStr.designerBody:
-          'Trascina i blocchi sulla pagina e guarda la fattura prendere forma. Senza codice.',
-      BetaStr.tasksTitle: 'Attività per giorno, settimana o mese',
-      BetaStr.tasksBody:
-          'Viste giornaliera, settimanale e calendario, oltre a elenco e bacheca.',
-      BetaStr.tabsTitle: 'Schede di stato con un clic',
-      BetaStr.tabsBody:
-          'Bozza, Non pagata e Scaduta sopra i tuoi elenchi, con i conteggi nel menu.',
-      BetaStr.receiptTitle: 'Dalla ricevuta alla spesa con una condivisione',
-      BetaStr.receiptBody:
-          "Condividi una foto o un PDF da qualsiasi app e si apre una nuova spesa con l'allegato.",
-      BetaStr.callsTitle: 'Annota ogni chiamata',
-      BetaStr.callsBody:
-          'Dopo una chiamata, salva nella scheda del cliente con chi hai parlato e cosa vi siete detti.',
-      BetaStr.bigTitle: 'Pensato per gli account grandi',
-      BetaStr.bigBody:
-          'I dati si caricano man mano, così inizi subito a lavorare invece di attendere un download completo.',
-      BetaStr.getBeta: 'Scarica la beta',
-      BetaStr.captionApple:
-          "Apre TestFlight, l'app gratuita di Apple per provare le versioni beta.",
-      BetaStr.captionAndroid:
-          'Partecipa al programma di test, poi installala da Google Play.',
-      BetaStr.captionFDroid:
-          "Apre F-Droid. Installala da lì, poi accedi con l'account che usi qui.",
-      BetaStr.captionWindows:
-          "Per ora solo su invito nel Microsoft Store. Per richiedere l'accesso bastano pochi secondi.",
-      BetaStr.captionLinux: 'Disponibile come snap o AppImage.',
+      BetaStr.moveTitle: 'Invoice Ninja ha una nuova app',
+      BetaStr.dataTitle: 'I tuoi dati sono al sicuro e non si spostano',
+      BetaStr.dataBody:
+          'Tutto è salvato nel tuo account Invoice Ninja nel cloud, non in questa app. Installare la nuova app non cambia nulla di clienti, fatture, pagamenti o impostazioni.',
+      BetaStr.dataBodySelfHosted:
+          'Tutto è salvato sul tuo server, non in questa app. Installare la nuova app non cambia nulla di clienti, fatture, pagamenti o impostazioni.',
+      BetaStr.newAppTitle: 'Ti basta la nuova app',
+      BetaStr.newAppBody:
+          'Installala sul telefono o sul computer e accedi con lo stesso account. Troverai tutto.',
+      BetaStr.newAppSelfHosted:
+          "Inserisci di nuovo l'URL del server (e il secret).",
+      BetaStr.bothTitle: 'Usale entrambe mentre ti abitui',
+      BetaStr.bothBody:
+          'Entrambe le app funzionano con lo stesso account contemporaneamente fino al :date, così puoi passare alla nuova con i tuoi tempi.',
+      BetaStr.bothBodyAfter:
+          'Il supporto per questa app è terminato il :date e potrebbe smettere di funzionare in qualsiasi momento, quindi passa alla nuova il prima possibile.',
+      BetaStr.planBody:
+          'Il tuo piano e il tuo abbonamento restano validi; non devi acquistare nulla di nuovo.',
+      BetaStr.upgradeNote:
+          'I nuovi piani si acquistano nella nuova app Invoice Ninja.',
+      BetaStr.playRefund:
+          'Se acquisti un piano nella nuova app, annulleremo il tuo abbonamento Legacy e ti rimborseremo il periodo non utilizzato.',
+      BetaStr.feedbackTitle: 'Dicci cosa cambieresti',
+      BetaStr.feedbackBody:
+          "Se qualcosa funziona in modo diverso da come vorresti, o ti manca qualcosa della vecchia app, contattaci e ci daremo un'occhiata.",
+      BetaStr.contactUs: 'Contattaci',
+      BetaStr.getNewApp: 'Scarica la nuova app',
+      BetaStr.belowFloor:
+          'Il tuo dispositivo non può eseguire la nuova app; usala nel browser.',
+      BetaStr.openInBrowser: 'Apri nel browser',
+      BetaStr.openWebApp: 'Apri la nuova app',
+      BetaStr.signInSub:
+          "Accedi alla nuova app con l'account che usi qui. I tuoi dati ti aspettano.",
+      BetaStr.passwordHint:
+          'Qui accedi senza password. Se la nuova app non offre lo stesso accesso sul tuo dispositivo, usa la tua e-mail e una password.',
+      BetaStr.email: 'E-mail',
+      BetaStr.setPassword: 'Imposta password',
+      BetaStr.copiedToClipboard: ':value copiato negli appunti',
+      BetaStr.cardBody:
+          'Invoice Ninja ha una nuova app. Stesso account, stessi dati.',
+      BetaStr.managePlan: 'Il tuo piano è gestito sul web.',
+      BetaStr.subscriptionInStore:
+          "Il tuo piano è un abbonamento dello store in cui l'hai acquistato. Gestiscilo lì.",
+      BetaStr.retiredTitle: 'Questa app è stata dismessa',
+      BetaStr.retiredBody:
+          'I tuoi dati sono al sicuro nel tuo account. Installa la nuova app Invoice Ninja e accedi con lo stesso account.',
+      BetaStr.retiredBodySelfHosted:
+          'I tuoi dati sono al sicuro sul tuo server. Installa la nuova app Invoice Ninja e accedi di nuovo al tuo server.',
+      BetaStr.retiredPlan:
+          'Il tuo piano resta valido, quindi mantieni il tuo abbonamento.',
+      BetaStr.manageSubscription: 'Gestisci abbonamento',
+      BetaStr.signOut: 'Esci',
+      BetaStr.changeServer: 'Cambia server',
+      BetaStr.restorePurchases: 'Ripristina acquisti',
+      BetaStr.restoreBody:
+          'Ripristina un abbonamento acquistato in questa app perché si applichi al tuo account. I nuovi piani si acquistano nella nuova app Invoice Ninja.',
+      BetaStr.restoreChecking: 'Verifica con lo store in corso...',
+      BetaStr.restoreNoneFound:
+          'Non è stato trovato nessun abbonamento da ripristinare.',
+      BetaStr.storeUnavailable:
+          'Lo store non è disponibile su questo dispositivo.',
+      BetaStr.purchaseLinked:
+          'Il tuo abbonamento è collegato a questo account.',
+      BetaStr.purchaseNotApplied:
+          "Non è stato possibile applicare l'acquisto al tuo account.",
       BetaStr.chipsLabel: 'Disponibile per',
-      BetaStr.winIntro:
-          "Per ora la beta per Windows è disponibile solo su invito nel Microsoft Store. Inviaci l'email del tuo account Microsoft e ti aggiungeremo.",
-      BetaStr.winField: "Email dell'account Microsoft",
-      BetaStr.winRequest: "Richiedi l'accesso",
-      BetaStr.winSent:
-          'Richiesta inviata. Ti scriveremo a :email non appena sarai stato aggiunto. Poi installala dallo Store.',
-      BetaStr.winOpenStore: 'Apri Microsoft Store',
-      BetaStr.winFailed:
-          "Non siamo riusciti a inviarla da qui. Scrivi a :contact indicando l'indirizzo del tuo account Microsoft.",
-      BetaStr.winOpenEmail: "Apri l'app di posta",
-      BetaStr.winChange: 'Usa un altro indirizzo',
-      BetaStr.winSelfHosted:
-          'Inviata tramite la posta del tuo server. Se non ricevi risposta, scrivi a :contact.',
-      BetaStr.winInvalid: 'Inserisci un indirizzo email valido',
-      BetaStr.snapIntro:
-          'Copia questo comando, chiudi Invoice Ninja e incollalo in un terminale.',
-      BetaStr.snapNote:
-          'In questo modo la beta sostituisce questa app. Per tornare indietro, esegui:',
-      BetaStr.keepBoth: "Vuoi tenerle entrambe? Scarica invece l'AppImage.",
-      BetaStr.appImage: "Scarica l'AppImage",
-      BetaStr.appImageCaption:
-          'Funziona accanto a questa app. Niente da installare.',
-      BetaStr.orSnap: 'Oppure installa lo snap:',
-      BetaStr.thenSignIn: 'Poi accedi con :email.',
       BetaStr.qrCaption: 'Inquadra per averla sul telefono',
       BetaStr.qrCaptionApple: 'Inquadra per averla su iPhone o iPad',
       BetaStr.demo: 'Prova la demo online',
       BetaStr.remindLater: 'Ricordamelo più tardi',
-      BetaStr.dontShow: 'Non mostrare più',
       BetaStr.stepTitle: 'Ancora un passaggio',
-      BetaStr.stepSub:
-          "Accedi alla beta con l'account che usi qui. I tuoi dati ti aspettano.",
       BetaStr.serverUrl: 'URL del server',
       BetaStr.apiSecret:
           'Aggiungi anche il secret API, se il tuo server ne usa uno.',
       BetaStr.appName: 'Sul tuo dispositivo si chiama «:name».',
-      BetaStr.passwordHint:
-          'Qui accedi senza password. Se la beta non offre lo stesso accesso sul tuo dispositivo, usa la tua email e una password.',
       BetaStr.openAgain: 'Riapri lo store',
-      BetaStr.entryTitle: 'Prova la nuova app',
-      BetaStr.cardBody:
-          'Il nuovo Invoice Ninja è in beta. Stesso account, stessi dati.',
       BetaStr.launchFailed: 'Impossibile aprire il link. Copialo:',
       BetaStr.close: 'Chiudi',
       BetaStr.copy: 'Copia',
@@ -558,87 +526,78 @@ class BetaPromoStrings {
     },
     'nl': {
       BetaStr.pillNew: 'Nieuw',
-      BetaStr.headline: 'Maak kennis met het nieuwe Invoice Ninja',
-      BetaStr.sub:
-          'Hetzelfde account en dezelfde gegevens, dus er hoeft niets te worden overgezet.',
-      BetaStr.subKeep:
-          'Je kunt deze app gewoon blijven gebruiken terwijl je de nieuwe uitprobeert.',
-      BetaStr.offlineTitle: 'Werkt offline',
-      BetaStr.offlineBody:
-          'Aanmaken en bewerken zonder verbinding. Wijzigingen worden gesynchroniseerd zodra je weer online bent.',
-      BetaStr.dashboardTitle: 'Een dashboard dat laat zien wat aandacht vraagt',
-      BetaStr.dashboardBody:
-          'Verlopen facturen, facturen die bijna vervallen en aflopende offertes staan bovenaan, elk met acties in één tik.',
-      BetaStr.designerTitle: 'Ontwerp facturen visueel',
-      BetaStr.designerBody:
-          'Sleep blokken op de pagina en zie je factuur ontstaan. Zonder code.',
-      BetaStr.tasksTitle: 'Taken per dag, week of maand',
-      BetaStr.tasksBody:
-          'Dag-, week- en kalenderweergave naast de lijst en het bord.',
-      BetaStr.tabsTitle: 'Statustabs met één klik',
-      BetaStr.tabsBody:
-          'Concept, Onbetaald en Verlopen boven je lijsten, met tellers in het menu.',
-      BetaStr.receiptTitle: 'Van bon naar uitgave door één keer te delen',
-      BetaStr.receiptBody:
-          'Deel een foto of pdf vanuit elke app en er opent een nieuwe uitgave met de bijlage.',
-      BetaStr.callsTitle: 'Leg elk gesprek vast',
-      BetaStr.callsBody:
-          'Sla na een telefoongesprek bij de klant op met wie je sprak en wat er is gezegd.',
-      BetaStr.bigTitle: 'Gemaakt voor grote accounts',
-      BetaStr.bigBody:
-          'Gegevens worden geladen terwijl je werkt, zodat je meteen aan de slag kunt in plaats van te wachten op een volledige download.',
-      BetaStr.getBeta: 'Download de bèta',
-      BetaStr.captionApple:
-          'Opent TestFlight, de gratis app van Apple om bètaversies te proberen.',
-      BetaStr.captionAndroid:
-          'Meld je aan als tester en installeer de app daarna via Google Play.',
-      BetaStr.captionFDroid:
-          'Opent F-Droid. Installeer de app daar en log in met het account dat je hier gebruikt.',
-      BetaStr.captionWindows:
-          'Voorlopig alleen op uitnodiging in de Microsoft Store. Toegang aanvragen duurt een paar seconden.',
-      BetaStr.captionLinux: 'Beschikbaar als snap of AppImage.',
+      BetaStr.moveTitle: 'Invoice Ninja heeft een nieuwe app',
+      BetaStr.dataTitle: 'Je gegevens zijn veilig en blijven waar ze zijn',
+      BetaStr.dataBody:
+          'Alles staat in je Invoice Ninja-account in de cloud, niet in deze app. De nieuwe app installeren verandert niets aan je klanten, facturen, betalingen of instellingen.',
+      BetaStr.dataBodySelfHosted:
+          'Alles staat op je server, niet in deze app. De nieuwe app installeren verandert niets aan je klanten, facturen, betalingen of instellingen.',
+      BetaStr.newAppTitle: 'Je hebt alleen de nieuwe app nodig',
+      BetaStr.newAppBody:
+          'Installeer hem op je telefoon of computer en log in met hetzelfde account. Alles staat klaar.',
+      BetaStr.newAppSelfHosted: 'Vul je server-URL (en secret) opnieuw in.',
+      BetaStr.bothTitle: 'Gebruik ze naast elkaar terwijl je went',
+      BetaStr.bothBody:
+          'Beide apps werken tot :date tegelijk met hetzelfde account, dus je kunt in je eigen tempo overstappen.',
+      BetaStr.bothBodyAfter:
+          'De ondersteuning voor deze app is op :date gestopt en hij kan op elk moment ophouden met werken, dus stap zo snel mogelijk over.',
+      BetaStr.planBody:
+          'Je abonnement gaat mee; je hoeft niets opnieuw te kopen.',
+      BetaStr.upgradeNote:
+          'Nieuwe abonnementen koop je in de nieuwe Invoice Ninja-app.',
+      BetaStr.playRefund:
+          'Als je in de nieuwe app een abonnement koopt, zeggen we je Legacy-abonnement op en betalen we de ongebruikte tijd terug.',
+      BetaStr.feedbackTitle: 'Vertel ons wat je zou veranderen',
+      BetaStr.feedbackBody:
+          'Werkt iets anders dan je zou willen, of mis je iets uit de oude app? Neem contact met ons op, dan kijken we ernaar.',
+      BetaStr.contactUs: 'Neem contact op',
+      BetaStr.getNewApp: 'Download de nieuwe app',
+      BetaStr.belowFloor:
+          'De nieuwe app werkt niet op je apparaat; gebruik hem in je browser.',
+      BetaStr.openInBrowser: 'Openen in je browser',
+      BetaStr.openWebApp: 'Open de nieuwe app',
+      BetaStr.signInSub:
+          'Log in op de nieuwe app met het account dat je hier gebruikt. Je gegevens staan klaar.',
+      BetaStr.passwordHint:
+          'Hier log je in zonder wachtwoord. Biedt de nieuwe app op je apparaat niet dezelfde manier van inloggen, gebruik dan je e-mailadres en een wachtwoord.',
+      BetaStr.email: 'E-mail',
+      BetaStr.setPassword: 'Wachtwoord instellen',
+      BetaStr.copiedToClipboard: ':value naar het klembord gekopieerd',
+      BetaStr.cardBody:
+          'Invoice Ninja heeft een nieuwe app. Hetzelfde account, dezelfde gegevens.',
+      BetaStr.managePlan: 'Je abonnement wordt via het web beheerd.',
+      BetaStr.subscriptionInStore:
+          'Je abonnement komt uit de store waarin je het hebt gekocht. Beheer het daar.',
+      BetaStr.retiredTitle: 'Deze app is buiten gebruik gesteld',
+      BetaStr.retiredBody:
+          'Je gegevens zijn veilig in je account. Installeer de nieuwe Invoice Ninja-app en log in met hetzelfde account.',
+      BetaStr.retiredBodySelfHosted:
+          'Je gegevens zijn veilig op je server. Installeer de nieuwe Invoice Ninja-app en log opnieuw in op je server.',
+      BetaStr.retiredPlan: 'Je abonnement gaat mee, dus zeg het niet op.',
+      BetaStr.manageSubscription: 'Abonnement beheren',
+      BetaStr.signOut: 'Uitloggen',
+      BetaStr.changeServer: 'Server wijzigen',
+      BetaStr.restorePurchases: 'Aankopen herstellen',
+      BetaStr.restoreBody:
+          'Herstel een abonnement dat je in deze app hebt gekocht, zodat het voor je account geldt. Nieuwe abonnementen koop je in de nieuwe Invoice Ninja-app.',
+      BetaStr.restoreChecking: 'Controleren bij de store...',
+      BetaStr.restoreNoneFound:
+          'Er is geen abonnement gevonden om te herstellen.',
+      BetaStr.storeUnavailable: 'De store is niet beschikbaar op dit apparaat.',
+      BetaStr.purchaseLinked: 'Je abonnement is gekoppeld aan dit account.',
+      BetaStr.purchaseNotApplied:
+          'De aankoop kon niet op je account worden toegepast.',
       BetaStr.chipsLabel: 'Beschikbaar voor',
-      BetaStr.winIntro:
-          'De Windows-bèta is voorlopig alleen op uitnodiging beschikbaar in de Microsoft Store. Stuur ons het e-mailadres van je Microsoft-account en we voegen je toe.',
-      BetaStr.winField: 'E-mailadres van Microsoft-account',
-      BetaStr.winRequest: 'Toegang aanvragen',
-      BetaStr.winSent:
-          'Aanvraag verzonden. We mailen je op :email zodra je bent toegevoegd. Installeer de app daarna via de Store.',
-      BetaStr.winOpenStore: 'Microsoft Store openen',
-      BetaStr.winFailed:
-          'Verzenden vanaf hier is niet gelukt. Mail in plaats daarvan naar :contact met het adres van je Microsoft-account.',
-      BetaStr.winOpenEmail: 'E-mailapp openen',
-      BetaStr.winChange: 'Ander adres gebruiken',
-      BetaStr.winSelfHosted:
-          'Verzonden via de e-mail van je eigen server. Hoor je niets, mail dan naar :contact.',
-      BetaStr.winInvalid: 'Voer een geldig e-mailadres in',
-      BetaStr.snapIntro:
-          'Kopieer deze opdracht, sluit Invoice Ninja af en plak hem in een terminal.',
-      BetaStr.snapNote:
-          'Hiermee wordt deze app vervangen door de bèta. Om terug te gaan, voer je dit uit:',
-      BetaStr.keepBoth: 'Liever beide houden? Download dan de AppImage.',
-      BetaStr.appImage: 'AppImage downloaden',
-      BetaStr.appImageCaption: 'Draait naast deze app. Niets te installeren.',
-      BetaStr.orSnap: 'Of installeer de snap:',
-      BetaStr.thenSignIn: 'Log daarna in met :email.',
       BetaStr.qrCaption: 'Scan om de app op je telefoon te zetten',
       BetaStr.qrCaptionApple: 'Scan om de app op je iPhone of iPad te zetten',
       BetaStr.demo: 'Probeer de live demo',
       BetaStr.remindLater: 'Herinner me later',
-      BetaStr.dontShow: 'Niet meer tonen',
       BetaStr.stepTitle: 'Nog één stap',
-      BetaStr.stepSub:
-          'Log in bij de bèta met het account dat je hier gebruikt. Je gegevens staan al klaar.',
       BetaStr.serverUrl: 'Server-URL',
       BetaStr.apiSecret:
           'Vul ook je API-secret in als je server er een gebruikt.',
       BetaStr.appName: 'Op je apparaat heet de app ":name".',
-      BetaStr.passwordHint:
-          'Je logt hier in zonder wachtwoord. Biedt de bèta dezelfde inlogmethode niet aan op je apparaat, gebruik dan je e-mailadres en een wachtwoord.',
       BetaStr.openAgain: 'Store opnieuw openen',
-      BetaStr.entryTitle: 'Probeer de nieuwe app',
-      BetaStr.cardBody:
-          'Het nieuwe Invoice Ninja is er als bèta. Hetzelfde account, dezelfde gegevens.',
       BetaStr.launchFailed: 'De link kon niet worden geopend. Kopieer hem:',
       BetaStr.close: 'Sluiten',
       BetaStr.copy: 'Kopiëren',
@@ -647,87 +606,80 @@ class BetaPromoStrings {
     },
     'pt_BR': {
       BetaStr.pillNew: 'Novo',
-      BetaStr.headline: 'Conheça o novo Invoice Ninja',
-      BetaStr.sub:
-          'É a mesma conta e os mesmos dados, então não há nada para migrar.',
-      BetaStr.subKeep: 'Mantenha este aplicativo enquanto experimenta.',
-      BetaStr.offlineTitle: 'Funciona offline',
-      BetaStr.offlineBody:
-          'Crie e edite sem conexão. As alterações são sincronizadas quando você voltar a ficar online.',
-      BetaStr.dashboardTitle: 'Um painel que mostra o que cobrar',
-      BetaStr.dashboardBody:
-          'Vencidos, a vencer em breve e orçamentos prestes a expirar aparecem primeiro, com ações em um toque.',
-      BetaStr.designerTitle: 'Crie faturas visualmente',
-      BetaStr.designerBody:
-          'Arraste blocos para a página e veja sua fatura tomar forma. Sem código.',
-      BetaStr.tasksTitle: 'Tarefas por dia, semana ou mês',
-      BetaStr.tasksBody:
-          'Visualizações diária, semanal e de calendário, além da lista e do quadro.',
-      BetaStr.tabsTitle: 'Abas de status em um clique',
-      BetaStr.tabsBody:
-          'Rascunho, Não Pago e Vencido acima das suas listas, com contadores no menu.',
-      BetaStr.receiptTitle: 'Do recibo à despesa em um compartilhamento',
-      BetaStr.receiptBody:
-          'Compartilhe uma foto ou PDF de qualquer aplicativo e uma nova despesa abre com o anexo.',
-      BetaStr.callsTitle: 'Registre cada ligação',
-      BetaStr.callsBody:
-          'Depois de uma ligação, salve no cadastro do cliente com quem você falou e o que foi dito.',
-      BetaStr.bigTitle: 'Feito para contas grandes',
-      BetaStr.bigBody:
-          'Os registros carregam conforme você usa, então você começa a trabalhar na hora em vez de esperar um download completo.',
-      BetaStr.getBeta: 'Obter a versão beta',
-      BetaStr.captionApple:
-          'Abre o TestFlight, o aplicativo gratuito da Apple para testar versões beta.',
-      BetaStr.captionAndroid:
-          'Participe do programa de testes e depois instale pelo Google Play.',
-      BetaStr.captionFDroid:
-          'Abre o F-Droid. Instale por lá e depois entre com a conta que você usa aqui.',
-      BetaStr.captionWindows:
-          'Por enquanto, apenas por convite na Microsoft Store. Solicitar acesso leva alguns segundos.',
-      BetaStr.captionLinux: 'Disponível como snap ou AppImage.',
+      BetaStr.moveTitle: 'O Invoice Ninja tem um novo app',
+      BetaStr.dataTitle: 'Seus dados estão seguros e não saem do lugar',
+      BetaStr.dataBody:
+          'Tudo fica armazenado na sua conta do Invoice Ninja na nuvem, não neste app. Instalar o novo app não muda nada nos seus clientes, faturas, pagamentos ou configurações.',
+      BetaStr.dataBodySelfHosted:
+          'Tudo fica armazenado no seu servidor, não neste app. Instalar o novo app não muda nada nos seus clientes, faturas, pagamentos ou configurações.',
+      BetaStr.newAppTitle: 'Você só precisa do novo app',
+      BetaStr.newAppBody:
+          'Instale-o no seu celular ou computador e entre com a mesma conta. Está tudo lá.',
+      BetaStr.newAppSelfHosted:
+          'Informe novamente a URL do seu servidor (e o segredo).',
+      BetaStr.bothTitle: 'Use os dois lado a lado enquanto se adapta',
+      BetaStr.bothBody:
+          'Os dois apps funcionam na mesma conta ao mesmo tempo até :date, então você pode mudar no seu ritmo.',
+      BetaStr.bothBodyAfter:
+          'O suporte a este app terminou em :date e ele pode parar de funcionar a qualquer momento, então mude assim que puder.',
+      BetaStr.planBody:
+          'Seu plano e sua assinatura continuam valendo; não é preciso comprar nada de novo.',
+      BetaStr.upgradeNote:
+          'Novos planos são comprados no novo app do Invoice Ninja.',
+      BetaStr.playRefund:
+          'Se você comprar um plano no novo app, cancelaremos sua assinatura do Legacy e reembolsaremos o tempo não utilizado.',
+      BetaStr.feedbackTitle: 'Conte o que você mudaria',
+      BetaStr.feedbackBody:
+          'Se algo funcionar de um jeito diferente do que você gostaria, ou se sentir falta de algo do app antigo, fale com a gente e vamos analisar.',
+      BetaStr.contactUs: 'Fale conosco',
+      BetaStr.getNewApp: 'Baixar o novo app',
+      BetaStr.belowFloor:
+          'Seu dispositivo não consegue executar o novo app; use-o no navegador.',
+      BetaStr.openInBrowser: 'Abrir no navegador',
+      BetaStr.openWebApp: 'Abrir o novo app',
+      BetaStr.signInSub:
+          'Entre no novo app com a conta que você usa aqui. Seus dados estarão esperando.',
+      BetaStr.passwordHint:
+          'Aqui você entra sem senha. Se o novo app não oferecer o mesmo login no seu dispositivo, use seu e-mail e uma senha.',
+      BetaStr.email: 'E-mail',
+      BetaStr.setPassword: 'Definir senha',
+      BetaStr.copiedToClipboard: ':value copiado para a área de transferência',
+      BetaStr.cardBody:
+          'O Invoice Ninja tem um novo app. Mesma conta, mesmos dados.',
+      BetaStr.managePlan: 'Seu plano é gerenciado na web.',
+      BetaStr.subscriptionInStore:
+          'Seu plano é uma assinatura da loja em que você o comprou. Gerencie-o lá.',
+      BetaStr.retiredTitle: 'Este app foi descontinuado',
+      BetaStr.retiredBody:
+          'Seus dados estão seguros na sua conta. Instale o novo app do Invoice Ninja e entre com a mesma conta.',
+      BetaStr.retiredBodySelfHosted:
+          'Seus dados estão seguros no seu servidor. Instale o novo app do Invoice Ninja e entre no seu servidor novamente.',
+      BetaStr.retiredPlan:
+          'Seu plano continua valendo, então mantenha sua assinatura.',
+      BetaStr.manageSubscription: 'Gerenciar assinatura',
+      BetaStr.signOut: 'Sair',
+      BetaStr.changeServer: 'Trocar de servidor',
+      BetaStr.restorePurchases: 'Restaurar compras',
+      BetaStr.restoreBody:
+          'Restaure uma assinatura comprada neste app para que ela valha para a sua conta. Novos planos são comprados no novo app do Invoice Ninja.',
+      BetaStr.restoreChecking: 'Verificando com a loja...',
+      BetaStr.restoreNoneFound:
+          'Nenhuma assinatura para restaurar foi encontrada.',
+      BetaStr.storeUnavailable: 'A loja não está disponível neste dispositivo.',
+      BetaStr.purchaseLinked: 'Sua assinatura está vinculada a esta conta.',
+      BetaStr.purchaseNotApplied:
+          'Não foi possível aplicar a compra à sua conta.',
       BetaStr.chipsLabel: 'Disponível para',
-      BetaStr.winIntro:
-          'Por enquanto, a versão beta para Windows está disponível apenas por convite na Microsoft Store. Envie o e-mail da sua conta Microsoft e nós adicionaremos você.',
-      BetaStr.winField: 'E-mail da conta Microsoft',
-      BetaStr.winRequest: 'Solicitar acesso',
-      BetaStr.winSent:
-          'Solicitação enviada. Escreveremos para :email assim que você for adicionado. Depois, instale pela Store.',
-      BetaStr.winOpenStore: 'Abrir a Microsoft Store',
-      BetaStr.winFailed:
-          'Não foi possível enviar daqui. Escreva para :contact com o endereço da sua conta Microsoft.',
-      BetaStr.winOpenEmail: 'Abrir aplicativo de e-mail',
-      BetaStr.winChange: 'Usar outro endereço',
-      BetaStr.winSelfHosted:
-          'Enviado pelo e-mail do seu próprio servidor. Se não tiver resposta, escreva para :contact.',
-      BetaStr.winInvalid: 'Digite um endereço de e-mail válido',
-      BetaStr.snapIntro:
-          'Copie este comando, feche o Invoice Ninja e cole-o em um terminal.',
-      BetaStr.snapNote:
-          'Isso substitui este aplicativo pela versão beta. Para voltar, execute:',
-      BetaStr.keepBoth: 'Prefere manter os dois? Baixe a AppImage.',
-      BetaStr.appImage: 'Baixar a AppImage',
-      BetaStr.appImageCaption:
-          'Funciona ao lado deste aplicativo. Nada para instalar.',
-      BetaStr.orSnap: 'Ou instale o snap:',
-      BetaStr.thenSignIn: 'Depois, entre com :email.',
       BetaStr.qrCaption: 'Escaneie para ter no seu celular',
       BetaStr.qrCaptionApple: 'Escaneie para ter no iPhone ou iPad',
       BetaStr.demo: 'Experimentar a demonstração',
       BetaStr.remindLater: 'Lembrar mais tarde',
-      BetaStr.dontShow: 'Não mostrar novamente',
       BetaStr.stepTitle: 'Só mais um passo',
-      BetaStr.stepSub:
-          'Entre na versão beta com a conta que você usa aqui. Seus dados já estarão lá.',
       BetaStr.serverUrl: 'URL do servidor',
       BetaStr.apiSecret:
           'Informe também o segredo da API, se o seu servidor usar um.',
       BetaStr.appName: 'No seu dispositivo, ele se chama ":name".',
-      BetaStr.passwordHint:
-          'Você entra aqui sem senha. Se a versão beta não oferecer o mesmo acesso no seu dispositivo, use seu e-mail e uma senha.',
       BetaStr.openAgain: 'Abrir a loja novamente',
-      BetaStr.entryTitle: 'Experimente o novo aplicativo',
-      BetaStr.cardBody:
-          'O novo Invoice Ninja está em beta. Mesma conta, mesmos dados.',
       BetaStr.launchFailed: 'Não foi possível abrir o link. Copie-o:',
       BetaStr.close: 'Fechar',
       BetaStr.copy: 'Copiar',

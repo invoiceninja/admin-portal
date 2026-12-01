@@ -18,6 +18,7 @@ import 'package:invoiceninja_flutter/data/web_client.dart';
 import 'package:invoiceninja_flutter/redux/app/app_state.dart';
 import 'package:invoiceninja_flutter/redux/settings/settings_actions.dart';
 import 'package:invoiceninja_flutter/ui/app/app_header.dart';
+import 'package:invoiceninja_flutter/ui/app/beta_promo/beta_promo_strings.dart';
 import 'package:invoiceninja_flutter/ui/app/buttons/elevated_button.dart';
 import 'package:invoiceninja_flutter/ui/app/dialogs/loading_dialog.dart';
 import 'package:invoiceninja_flutter/ui/app/edit_scaffold.dart';
@@ -30,6 +31,7 @@ import 'package:invoiceninja_flutter/ui/app/forms/learn_more.dart';
 import 'package:invoiceninja_flutter/ui/app/icon_text.dart';
 import 'package:invoiceninja_flutter/ui/app/lists/list_divider.dart';
 import 'package:invoiceninja_flutter/ui/app/scrollable_listview.dart';
+import 'package:invoiceninja_flutter/ui/app/upgrade_dialog.dart';
 import 'package:invoiceninja_flutter/ui/settings/account_management_vm.dart';
 import 'package:invoiceninja_flutter/utils/completers.dart';
 import 'package:invoiceninja_flutter/utils/dialogs.dart';
@@ -433,14 +435,34 @@ class _AccountOverview extends StatelessWidget {
             ),
           ),
         if (state.isHosted) ...[
+          // Bought in a store, so managed there: the store's own page where
+          // this device has one, else a word on where to find it
           if (state.isProPlan && account.hasIapPlan)
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Text(
-                localization.useMobileToManagePlan,
-                textAlign: TextAlign.center,
-              ),
-            )
+            if (canOpenStoreSubscriptions())
+              Padding(
+                padding: const EdgeInsets.only(left: 16, top: 16, right: 16),
+                child: OutlinedButton(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: IconText(
+                      icon: MdiIcons.openInNew,
+                      text: BetaPromoStrings.of(state)
+                          .get(BetaStr.manageSubscription)
+                          .toUpperCase(),
+                    ),
+                  ),
+                  onPressed: openStoreSubscriptions,
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  BetaPromoStrings.of(state).get(BetaStr.subscriptionInStore),
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                ),
+              )
           else
             Padding(
               padding: const EdgeInsets.only(left: 16, top: 16, right: 16),
@@ -457,6 +479,25 @@ class _AccountOverview extends StatelessWidget {
                   ),
                 ),
                 onPressed: () => initiatePurchase(),
+              ),
+            ),
+          // Once plans aren't sold here, one bought here can still be
+          // restored to the account. While they are, Upgrade has Restore
+          if (isInAppStoreBuild() && !sellsPlans())
+            Padding(
+              padding: const EdgeInsets.only(left: 16, top: 8, right: 16),
+              child: OutlinedButton(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: IconText(
+                    icon: Icons.restore,
+                    text: localization.restorePurchases.toUpperCase(),
+                  ),
+                ),
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => UpgradeDialog(restoreOnly: true),
+                ),
               ),
             ),
         ],
@@ -523,7 +564,9 @@ class _AccountOverview extends StatelessWidget {
             ),
           ],
         ),
-        if (state.isSelfHosted) ...[
+        // A license is sold and applied outside the store, which store builds
+        // can't offer, so neither button is shown there
+        if (state.isSelfHosted && !isInAppStoreBuild()) ...[
           Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
