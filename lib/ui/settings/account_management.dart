@@ -483,7 +483,7 @@ class _AccountOverview extends StatelessWidget {
             ),
           // Once plans aren't sold here, one bought here can still be
           // restored to the account. While they are, Upgrade has Restore
-          if (isInAppStoreBuild() && !kSellsPlans)
+          if (isInAppStoreBuild() && !sellsPlans())
             Padding(
               padding: const EdgeInsets.only(left: 16, top: 8, right: 16),
               child: OutlinedButton(

@@ -59,27 +59,35 @@ const bool kBetaPromoEnabledOnAndroid = true;
 // This app gets no further web releases
 const bool kBetaPromoEnabledOnWeb = false;
 // The day this app stops being supported: the prompt counts down to it and
-// names it. Provisional, about six months after the new app launches; set the
-// final date before this release is submitted. The app is retired by the
-// server (x-minimum-client-version), never by this date.
-final DateTime kSunsetDate = DateTime(2027, 7, 15);
+// names it. Six months after the new app went live on Google Play
+// (2026-12-01). The app is retired by the server
+// (x-minimum-client-version), never by this date.
+final DateTime kSunsetDate = DateTime(2027, 6, 1);
 // The move prompt promises a Play subscriber that their Legacy subscription is
 // cancelled and refunded once they buy in the new app. The hosted billing does
 // that only once its migration step is live, so the sentence stays off until
 // then
 const bool kMovePromoPlayRefundLive = false;
-// Whether this app still sells plans in its stores. True while the new app
-// launches without in-app purchases. False once the new app sells them: a free
-// plan's Upgrade then opens the move prompt, and account management keeps only
-// a Restore purchases button
-const bool kSellsPlans = true;
+// Whether this app still sells plans in each store (read through
+// sellsPlans()). True until the new app sells them in that store: then a free
+// plan's Upgrade opens the move prompt, and account management keeps only a
+// Restore purchases button. Google Play stopped in 5.0.206, the new Android
+// app selling from its launch (2026-12-01); the App Store follows once the new
+// Apple app is live
+const bool kSellsPlansOnApple = true;
+const bool kSellsPlansOnAndroid = false;
 const String kBetaDemoUrl = 'https://hillelcoren.github.io/admin';
 // Our own download page per platform, so the store links can change after
 // this app stops getting releases: each page links that platform's listing of
 // the new app from launch day
 const String kMoveAppUrlIos = 'https://invoiceninja.com/apps/iphone-ipad/';
 const String kMoveAppUrlMac = 'https://invoiceninja.com/apps/mac/';
-const String kMoveAppUrlAndroid = 'https://invoiceninja.com/apps/android/';
+// The new app's Play listing itself, now that it is live: on Android it opens
+// straight in the Play Store app. The referrer is Play Console's campaign tag,
+// so installs from this prompt show up in its acquisition report
+const String kMoveAppUrlAndroid =
+    'https://play.google.com/store/apps/details?id=com.invoiceninja.admin'
+    '&referrer=utm_source%3Dlegacy_app%26utm_medium%3Dmove_prompt';
 const String kMoveAppUrlWindows = 'https://invoiceninja.com/apps/windows/';
 // Where the FOSS build, the one installed from F-Droid, points instead
 const String kBetaFDroidUrl =

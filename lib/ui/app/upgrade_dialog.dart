@@ -23,7 +23,7 @@ import 'package:url_launcher/url_launcher.dart';
 /// Restores a subscription bought in this app ([restoreOnly], from account
 /// management), or sells one.
 ///
-/// The selling mode opens from Upgrade while [kSellsPlans]. After that only
+/// The selling mode opens from Upgrade while [sellsPlans]. After that only
 /// the debug long-press on the about dialog's app name opens it, to test a
 /// purchase's delivery in a debug build.
 class UpgradeDialog extends StatefulWidget {
