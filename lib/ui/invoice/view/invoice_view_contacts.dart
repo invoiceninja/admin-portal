@@ -143,6 +143,8 @@ class _InvitationListTile extends StatelessWidget {
             viewLink: invitation.silentLink,
             copyLink: invitation.link,
             client: client,
+            entity: viewModel.invoice!.entityType?.snakeCase,
+            invitationKey: invitation.key,
           ),
         ],
       ),

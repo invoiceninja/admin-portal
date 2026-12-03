@@ -644,6 +644,14 @@ abstract class VendorContactEntity extends Object
 
   String get silentLink => '$link?silent=true';
 
+  /// The contact's key, read from its [link] (`…/vendor/key_login/<key>`):
+  /// the API sends no `contact_key` for vendor contacts. Empty when the link
+  /// has no key.
+  String get portalContactKey {
+    final match = RegExp(r'/vendor/key_login/([^/?#]+)/?$').firstMatch(link);
+    return match?.group(1) ?? '';
+  }
+
   String get fullName {
     return (firstName + ' ' + lastName).trim();
   }

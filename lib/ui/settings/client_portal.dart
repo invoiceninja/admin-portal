@@ -30,9 +30,11 @@ import 'package:invoiceninja_flutter/ui/app/lists/list_divider.dart';
 import 'package:invoiceninja_flutter/ui/app/scrollable_listview.dart';
 import 'package:invoiceninja_flutter/ui/settings/client_portal_vm.dart';
 import 'package:invoiceninja_flutter/utils/completers.dart';
+import 'package:invoiceninja_flutter/utils/dialogs.dart';
 import 'package:invoiceninja_flutter/utils/icons.dart';
 import 'package:invoiceninja_flutter/utils/localization.dart';
 import 'package:invoiceninja_flutter/utils/platforms.dart';
+import 'package:invoiceninja_flutter/utils/portal.dart';
 
 class ClientPortal extends StatefulWidget {
   const ClientPortal({Key? key, required this.viewModel}) : super(key: key);
@@ -72,12 +74,19 @@ class _ClientPortalState extends State<ClientPortal>
   final _customMessageUnapprovedQuote = TextEditingController();
   final _termsController = TextEditingController();
   final _privacyController = TextEditingController();
+  final _portalLinkOtpDaysController = TextEditingController();
 
   List<TextEditingController> _controllers = [];
+
+  /// Whether the server enforces the portal link settings, which only a
+  /// server with signed portal URLs does.
+  late Future<bool?> _portalAccessSupported;
 
   @override
   void initState() {
     super.initState();
+
+    _portalAccessSupported = portalAccessSupported(widget.viewModel.state);
 
     final settingsUIState = widget.viewModel.state.settingsUIState;
     _controller = TabController(
@@ -164,6 +173,7 @@ class _ClientPortalState extends State<ClientPortal>
       _privacyController,
       _customHeaderController,
       _customFooterController,
+      _portalLinkOtpDaysController,
     ];
 
     _controllers.forEach(
@@ -172,6 +182,10 @@ class _ClientPortalState extends State<ClientPortal>
 
     final company = widget.viewModel.company;
     final settings = widget.viewModel.settings;
+    final portalLinkOtpDays = settings.portalLinkOtpAfterDays ?? 0;
+    _portalLinkOtpDaysController.text = portalLinkOtpDays > 0
+        ? '$portalLinkOtpDays'
+        : '';
     _portalDomainController.text = company.portalDomain;
     _subdomainController.text = company.subdomain;
     _customMessageDashboard.text = settings.customMessageDashboard ?? '';
@@ -213,6 +227,19 @@ class _ClientPortalState extends State<ClientPortal>
 
       final viewModel = widget.viewModel;
       final isFiltered = viewModel.state.settingsUIState.isFiltered;
+
+      // The days field only shows while the code is on; a blank or invalid
+      // entry keeps the stored value.
+      var portalLinkOtpDays = viewModel.settings.portalLinkOtpAfterDays;
+      final typedOtpDays = int.tryParse(
+        _portalLinkOtpDaysController.text.trim(),
+      );
+      if (!isFiltered &&
+          (portalLinkOtpDays ?? 0) > 0 &&
+          typedOtpDays != null &&
+          typedOtpDays >= 1) {
+        portalLinkOtpDays = typedOtpDays;
+      }
 
       final company = widget.viewModel.company.rebuild(
         (b) => b
@@ -263,7 +290,8 @@ class _ClientPortalState extends State<ClientPortal>
           ..clientPortalCustomFooter =
               isFiltered && clientPortalCustomFooter.isEmpty
               ? null
-              : clientPortalCustomFooter,
+              : clientPortalCustomFooter
+          ..portalLinkOtpAfterDays = portalLinkOtpDays,
       );
       if (settings != widget.viewModel.settings) {
         widget.viewModel.onSettingsChanged(settings);
@@ -676,6 +704,94 @@ class _ClientPortalState extends State<ClientPortal>
             ),
           ScrollableListView(
             children: <Widget>[
+              // Only a server with signed portal URLs enforces these, and they
+              // are company settings.
+              if (!state.settingsUIState.isFiltered)
+                FutureBuilder<bool?>(
+                  future: _portalAccessSupported,
+                  builder: (context, snapshot) {
+                    if (snapshot.data != true) {
+                      return SizedBox();
+                    }
+
+                    final keyLogin = settings.enablePortalKeyLogin == true;
+                    final otpDays = settings.portalLinkOtpAfterDays ?? 0;
+
+                    return FormCard(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Text(
+                          localization.portalLinks,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        SizedBox(height: 8),
+                        BoolDropdownButton(
+                          label: localization.contactLinkSignIn,
+                          helpLabel: !keyLogin
+                              ? localization.contactLinkSignInOffHelp
+                              : settings.enablePortalPassword == true
+                              ? localization.contactLinkSignInPasswordHelp
+                              : localization.contactLinkSignInOnHelp,
+                          value: keyLogin,
+                          iconData: MdiIcons.linkLock,
+                          onChanged: (value) {
+                            // Rebuilt from the settings at the time of the
+                            // change, not of this build: a debounced text edit
+                            // can land while the confirmation is open.
+                            final apply = () => viewModel.onSettingsChanged(
+                              widget.viewModel.settings.rebuild(
+                                (b) => b..enablePortalKeyLogin = value,
+                              ),
+                            );
+
+                            if (value == true) {
+                              confirmCallback(
+                                context: context,
+                                message:
+                                    localization.allowContactLinkSignInWarning,
+                                callback: (_) => apply(),
+                              );
+                            } else {
+                              apply();
+                            }
+                          },
+                        ),
+                        BoolDropdownButton(
+                          label: localization.emailCodeOlderLinks,
+                          helpLabel: localization.emailCodeOlderLinksHelp,
+                          value: otpDays > 0,
+                          iconData: MdiIcons.emailLock,
+                          onChanged: (value) {
+                            final days = value == true ? 30 : 0;
+                            viewModel.onSettingsChanged(
+                              settings.rebuild(
+                                (b) => b..portalLinkOtpAfterDays = days,
+                              ),
+                            );
+                            _portalLinkOtpDaysController.text = days > 0
+                                ? '$days'
+                                : '';
+                          },
+                        ),
+                        if (otpDays > 0)
+                          DecoratedFormField(
+                            label: localization.emailCodeAfterDays,
+                            controller: _portalLinkOtpDaysController,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            validator: (value) {
+                              final days = int.tryParse(value.trim());
+                              return days == null || days < 1
+                                  ? localization.pleaseEnterAValue
+                                  : null;
+                            },
+                          ),
+                      ],
+                    );
+                  },
+                ),
               FormCard(
                 children: <Widget>[
                   BoolDropdownButton(

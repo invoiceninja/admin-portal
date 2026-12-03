@@ -22,6 +22,8 @@ class WebUtils {
 
   static void reloadBrowser() {}
 
+  static void Function(String? url)? openBlankWindow() => null;
+
   static void registerWebView(String? html) {}
 
   static void warnChanges(Store<AppState>? store) {}
