@@ -15,7 +15,7 @@ import 'package:invoiceninja_flutter/ui/app/scrollable_listview.dart';
 import 'package:invoiceninja_flutter/ui/invoice/edit/invoice_edit_contacts_vm.dart';
 import 'package:invoiceninja_flutter/utils/formatting.dart';
 import 'package:invoiceninja_flutter/utils/localization.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:invoiceninja_flutter/utils/portal.dart';
 
 class InvoiceEditContacts extends StatelessWidget {
   const InvoiceEditContacts({Key? key, required this.viewModel})
@@ -191,14 +191,16 @@ class _ContactListTileState extends State<_ContactListTile> {
               ];
             },
             onSelected: (String action) {
-              var viewLinkWithHash = widget.invitation!.silentLink;
-              if (!viewLinkWithHash.contains('?')) {
-                viewLinkWithHash += '?';
-              }
-              viewLinkWithHash += '&client_hash=${widget.hash}';
-
               if (action == localization.viewPortal) {
-                launchUrl(Uri.parse(viewLinkWithHash));
+                viewPortalAsContact(
+                  context,
+                  entity: widget.invoice.entityType?.snakeCase,
+                  invitationKey: widget.invitation!.key,
+                  fallbackUrl: legacyPortalUrl(
+                    widget.invitation!.silentLink,
+                    clientHash: widget.hash,
+                  ),
+                );
               } else if (action == localization.copyLink) {
                 Clipboard.setData(ClipboardData(text: widget.invitation!.link));
                 showToast(

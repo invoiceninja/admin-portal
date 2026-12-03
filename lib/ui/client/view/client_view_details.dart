@@ -102,6 +102,7 @@ class _ClientViewDetailsState extends State<ClientViewDetails> {
               viewLink: contact.silentLink,
               copyLink: contact.link,
               client: client,
+              contactKey: contact.contactKey,
             ),
             icon: Icons.email,
             title: contact.fullName.isEmpty

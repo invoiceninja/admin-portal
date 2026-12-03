@@ -16,7 +16,7 @@ import 'package:invoiceninja_flutter/redux/client/client_selectors.dart';
 import 'package:invoiceninja_flutter/redux/document/document_actions.dart';
 import 'package:invoiceninja_flutter/redux/settings/settings_actions.dart';
 import 'package:invoiceninja_flutter/utils/files.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:invoiceninja_flutter/utils/portal.dart';
 
 // Project imports:
 import 'package:invoiceninja_flutter/data/models/models.dart';
@@ -556,13 +556,14 @@ void handleInvoiceAction(
       store.dispatch(ShowPdfInvoice(invoice: invoice, context: context));
       break;
     case EntityAction.clientPortal:
-      var link = invoice.invitationSilentLink;
+      final link = invoice.invitationSilentLink;
       if (link.isNotEmpty) {
-        if (!link.contains('?')) {
-          link += '?';
-        }
-        link += '&client_hash=${client.clientHash}';
-        launchUrl(Uri.parse(link));
+        viewPortalAsContact(
+          context,
+          entity: invoice.entityType?.snakeCase,
+          invitationKey: invoice.invitationKey,
+          fallbackUrl: legacyPortalUrl(link, clientHash: client.clientHash),
+        );
       }
       break;
     case EntityAction.markSent:
