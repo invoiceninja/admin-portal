@@ -1668,6 +1668,8 @@ abstract class InvoiceEntity extends Object
   String get invitationSilentLink =>
       invitations.isEmpty ? '' : invitations.first.silentLink;
 
+  String get invitationKey => invitations.isEmpty ? '' : invitations.first.key;
+
   String get invitationDownloadLink =>
       invitations.isEmpty ? '' : invitations.first.downloadLink;
 

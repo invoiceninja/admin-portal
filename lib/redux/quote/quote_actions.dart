@@ -15,7 +15,7 @@ import 'package:invoiceninja_flutter/main_app.dart';
 import 'package:invoiceninja_flutter/redux/document/document_actions.dart';
 import 'package:invoiceninja_flutter/redux/settings/settings_actions.dart';
 import 'package:invoiceninja_flutter/utils/files.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:invoiceninja_flutter/utils/portal.dart';
 
 // Project imports:
 import 'package:invoiceninja_flutter/data/models/models.dart';
@@ -532,7 +532,12 @@ Future handleQuoteAction(
       store.dispatch(ShowPdfQuote(quote: quote, context: context));
       break;
     case EntityAction.clientPortal:
-      launchUrl(Uri.parse(quote.invitationSilentLink));
+      viewPortalAsContact(
+        context,
+        entity: quote.entityType?.snakeCase,
+        invitationKey: quote.invitationKey,
+        fallbackUrl: quote.invitationSilentLink,
+      );
       break;
     case EntityAction.convertToInvoice:
       confirmCallback(
