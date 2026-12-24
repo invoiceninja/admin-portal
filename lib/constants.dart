@@ -59,10 +59,10 @@ const bool kBetaPromoEnabledOnAndroid = true;
 // This app gets no further web releases
 const bool kBetaPromoEnabledOnWeb = false;
 // The day this app stops being supported: the prompt counts down to it and
-// names it. Six months after the new app went live on Google Play
+// names it. Seven months after the new app went live on Google Play
 // (2026-12-01). The app is retired by the server
 // (x-minimum-client-version), never by this date.
-final DateTime kSunsetDate = DateTime(2027, 6, 1);
+final DateTime kSunsetDate = DateTime(2027, 7, 1);
 // The move prompt promises a Play subscriber that their Legacy subscription is
 // cancelled and refunded once they buy in the new app. The hosted billing does
 // that only once its migration step is live, so the sentence stays off until
