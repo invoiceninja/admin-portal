@@ -1,7 +1,7 @@
 # Generated from pubspec.yaml by update_foss.sh. Do not edit.
 name: invoiceninja_flutter
 description: Client for Invoice Ninja
-version: 5.0.207+207
+version: 5.0.208+208
 homepage: https://invoiceninja.com
 documentation: https://invoiceninja.github.io
 publish_to: none
