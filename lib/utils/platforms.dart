@@ -109,7 +109,11 @@ void openStoreSubscriptions() {
   }
 }
 
-/// Sells a plan in the store while [kSellsPlans], else points a free plan to
+/// Whether this app still sells plans in the store it was installed from
+/// ([kSellsPlansOnApple], [kSellsPlansOnAndroid])
+bool sellsPlans() => isAndroid() ? kSellsPlansOnAndroid : kSellsPlansOnApple;
+
+/// Sells a plan in the store while [sellsPlans], else points a free plan to
 /// the new app. An existing store subscription can always be managed there.
 void initiatePurchase() {
   final context = navigatorKey.currentContext!;
@@ -125,7 +129,7 @@ void initiatePurchase() {
     } else if (state.isProPlan) {
       // Not the portal, the stores don't allow pointing to another way to pay
       _showManagePlanDialog(context, state);
-    } else if (kSellsPlans) {
+    } else if (sellsPlans()) {
       showDialog<void>(context: context, builder: (context) => UpgradeDialog());
     } else {
       // A free plan tapping Upgrade, so the prompt says where plans are sold
