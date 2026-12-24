@@ -17,6 +17,7 @@ import 'package:invoiceninja_flutter/redux/company/company_selectors.dart';
 enum BetaStr {
   pillNew,
   moveTitle,
+  legacyNotice,
   dataTitle,
   dataBody,
   dataBodySelfHosted,
@@ -114,6 +115,8 @@ class BetaPromoStrings {
     'en': {
       BetaStr.pillNew: 'New',
       BetaStr.moveTitle: 'Invoice Ninja has a new app',
+      BetaStr.legacyNotice:
+          'This is the old app, now called Invoice Ninja Legacy.',
       BetaStr.dataTitle: "Your data is safe and doesn't move",
       BetaStr.dataBody:
           'Everything is stored in your Invoice Ninja account in the cloud, not in this app. Installing the new app changes nothing about your clients, invoices, payments or settings.',
@@ -192,6 +195,8 @@ class BetaPromoStrings {
     'de': {
       BetaStr.pillNew: 'Neu',
       BetaStr.moveTitle: 'Invoice Ninja hat eine neue App',
+      BetaStr.legacyNotice:
+          'Das ist die alte App, sie heißt jetzt Invoice Ninja Legacy.',
       BetaStr.dataTitle: 'Ihre Daten sind sicher und bleiben, wo sie sind',
       BetaStr.dataBody:
           'Alles ist in Ihrem Invoice Ninja-Konto in der Cloud gespeichert, nicht in dieser App. Die Installation der neuen App ändert nichts an Ihren Kunden, Rechnungen, Zahlungen oder Einstellungen.',
@@ -277,6 +282,8 @@ class BetaPromoStrings {
     'fr': {
       BetaStr.pillNew: 'Nouveau',
       BetaStr.moveTitle: 'Invoice Ninja a une nouvelle application',
+      BetaStr.legacyNotice:
+          "Ceci est l'ancienne application, désormais appelée Invoice Ninja Legacy.",
       BetaStr.dataTitle:
           'Vos données sont en sécurité et restent où elles sont',
       BetaStr.dataBody:
@@ -361,6 +368,8 @@ class BetaPromoStrings {
     'es': {
       BetaStr.pillNew: 'Nuevo',
       BetaStr.moveTitle: 'Invoice Ninja tiene una nueva aplicación',
+      BetaStr.legacyNotice:
+          'Esta es la aplicación anterior, que ahora se llama Invoice Ninja Legacy.',
       BetaStr.dataTitle: 'Tus datos están seguros y no se mueven',
       BetaStr.dataBody:
           'Todo se guarda en tu cuenta de Invoice Ninja en la nube, no en esta aplicación. Instalar la nueva aplicación no cambia nada de tus clientes, facturas, pagos ni configuración.',
@@ -443,6 +452,8 @@ class BetaPromoStrings {
     'it': {
       BetaStr.pillNew: 'Novità',
       BetaStr.moveTitle: 'Invoice Ninja ha una nuova app',
+      BetaStr.legacyNotice:
+          'Questa è la vecchia app, che ora si chiama Invoice Ninja Legacy.',
       BetaStr.dataTitle: 'I tuoi dati sono al sicuro e non si spostano',
       BetaStr.dataBody:
           'Tutto è salvato nel tuo account Invoice Ninja nel cloud, non in questa app. Installare la nuova app non cambia nulla di clienti, fatture, pagamenti o impostazioni.',
@@ -527,6 +538,8 @@ class BetaPromoStrings {
     'nl': {
       BetaStr.pillNew: 'Nieuw',
       BetaStr.moveTitle: 'Invoice Ninja heeft een nieuwe app',
+      BetaStr.legacyNotice:
+          'Dit is de oude app, die nu Invoice Ninja Legacy heet.',
       BetaStr.dataTitle: 'Je gegevens zijn veilig en blijven waar ze zijn',
       BetaStr.dataBody:
           'Alles staat in je Invoice Ninja-account in de cloud, niet in deze app. De nieuwe app installeren verandert niets aan je klanten, facturen, betalingen of instellingen.',
@@ -607,6 +620,8 @@ class BetaPromoStrings {
     'pt_BR': {
       BetaStr.pillNew: 'Novo',
       BetaStr.moveTitle: 'O Invoice Ninja tem um novo app',
+      BetaStr.legacyNotice:
+          'Este é o app antigo, que agora se chama Invoice Ninja Legacy.',
       BetaStr.dataTitle: 'Seus dados estão seguros e não saem do lugar',
       BetaStr.dataBody:
           'Tudo fica armazenado na sua conta do Invoice Ninja na nuvem, não neste app. Instalar o novo app não muda nada nos seus clientes, faturas, pagamentos ou configurações.',

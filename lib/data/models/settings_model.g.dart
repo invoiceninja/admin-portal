@@ -964,6 +964,20 @@ class _$SettingsEntitySerializer
           serializers.serialize(value, specifiedType: const FullType(bool)),
         );
     }
+    value = object.enablePortalKeyLogin;
+    if (value != null) {
+      result
+        ..add('enable_portal_key_login')
+        ..add(
+          serializers.serialize(value, specifiedType: const FullType(bool)),
+        );
+    }
+    value = object.portalLinkOtpAfterDays;
+    if (value != null) {
+      result
+        ..add('portal_link_otp_after_days')
+        ..add(serializers.serialize(value, specifiedType: const FullType(int)));
+    }
     value = object.signatureOnPdf;
     if (value != null) {
       result
@@ -2972,6 +2986,19 @@ class _$SettingsEntitySerializer
                   )
                   as bool?;
           break;
+        case 'enable_portal_key_login':
+          result.enablePortalKeyLogin =
+              serializers.deserialize(
+                    value,
+                    specifiedType: const FullType(bool),
+                  )
+                  as bool?;
+          break;
+        case 'portal_link_otp_after_days':
+          result.portalLinkOtpAfterDays =
+              serializers.deserialize(value, specifiedType: const FullType(int))
+                  as int?;
+          break;
         case 'signature_on_pdf':
           result.signatureOnPdf =
               serializers.deserialize(
@@ -4389,6 +4416,10 @@ class _$SettingsEntity extends SettingsEntity {
   @override
   final bool? enablePortalPassword;
   @override
+  final bool? enablePortalKeyLogin;
+  @override
+  final int? portalLinkOtpAfterDays;
+  @override
   final bool? signatureOnPdf;
   @override
   final bool? enableEmailMarkup;
@@ -4784,6 +4815,8 @@ class _$SettingsEntity extends SettingsEntity {
     this.emailSubjectPurchaseOrder,
     this.emailBodyPurchaseOrder,
     this.enablePortalPassword,
+    this.enablePortalKeyLogin,
+    this.portalLinkOtpAfterDays,
     this.signatureOnPdf,
     this.enableEmailMarkup,
     this.showAcceptInvoiceTerms,
@@ -5051,6 +5084,8 @@ class _$SettingsEntity extends SettingsEntity {
         emailSubjectPurchaseOrder == other.emailSubjectPurchaseOrder &&
         emailBodyPurchaseOrder == other.emailBodyPurchaseOrder &&
         enablePortalPassword == other.enablePortalPassword &&
+        enablePortalKeyLogin == other.enablePortalKeyLogin &&
+        portalLinkOtpAfterDays == other.portalLinkOtpAfterDays &&
         signatureOnPdf == other.signatureOnPdf &&
         enableEmailMarkup == other.enableEmailMarkup &&
         showAcceptInvoiceTerms == other.showAcceptInvoiceTerms &&
@@ -5319,6 +5354,8 @@ class _$SettingsEntity extends SettingsEntity {
     _$hash = $jc(_$hash, emailSubjectPurchaseOrder.hashCode);
     _$hash = $jc(_$hash, emailBodyPurchaseOrder.hashCode);
     _$hash = $jc(_$hash, enablePortalPassword.hashCode);
+    _$hash = $jc(_$hash, enablePortalKeyLogin.hashCode);
+    _$hash = $jc(_$hash, portalLinkOtpAfterDays.hashCode);
     _$hash = $jc(_$hash, signatureOnPdf.hashCode);
     _$hash = $jc(_$hash, enableEmailMarkup.hashCode);
     _$hash = $jc(_$hash, showAcceptInvoiceTerms.hashCode);
@@ -5581,6 +5618,8 @@ class _$SettingsEntity extends SettingsEntity {
           ..add('emailSubjectPurchaseOrder', emailSubjectPurchaseOrder)
           ..add('emailBodyPurchaseOrder', emailBodyPurchaseOrder)
           ..add('enablePortalPassword', enablePortalPassword)
+          ..add('enablePortalKeyLogin', enablePortalKeyLogin)
+          ..add('portalLinkOtpAfterDays', portalLinkOtpAfterDays)
           ..add('signatureOnPdf', signatureOnPdf)
           ..add('enableEmailMarkup', enableEmailMarkup)
           ..add('showAcceptInvoiceTerms', showAcceptInvoiceTerms)
@@ -6334,6 +6373,16 @@ class SettingsEntityBuilder
   bool? get enablePortalPassword => _$this._enablePortalPassword;
   set enablePortalPassword(bool? enablePortalPassword) =>
       _$this._enablePortalPassword = enablePortalPassword;
+
+  bool? _enablePortalKeyLogin;
+  bool? get enablePortalKeyLogin => _$this._enablePortalKeyLogin;
+  set enablePortalKeyLogin(bool? enablePortalKeyLogin) =>
+      _$this._enablePortalKeyLogin = enablePortalKeyLogin;
+
+  int? _portalLinkOtpAfterDays;
+  int? get portalLinkOtpAfterDays => _$this._portalLinkOtpAfterDays;
+  set portalLinkOtpAfterDays(int? portalLinkOtpAfterDays) =>
+      _$this._portalLinkOtpAfterDays = portalLinkOtpAfterDays;
 
   bool? _signatureOnPdf;
   bool? get signatureOnPdf => _$this._signatureOnPdf;
@@ -7126,6 +7175,8 @@ class SettingsEntityBuilder
       _emailSubjectPurchaseOrder = $v.emailSubjectPurchaseOrder;
       _emailBodyPurchaseOrder = $v.emailBodyPurchaseOrder;
       _enablePortalPassword = $v.enablePortalPassword;
+      _enablePortalKeyLogin = $v.enablePortalKeyLogin;
+      _portalLinkOtpAfterDays = $v.portalLinkOtpAfterDays;
       _signatureOnPdf = $v.signatureOnPdf;
       _enableEmailMarkup = $v.enableEmailMarkup;
       _showAcceptInvoiceTerms = $v.showAcceptInvoiceTerms;
@@ -7405,6 +7456,8 @@ class SettingsEntityBuilder
             emailSubjectPurchaseOrder: emailSubjectPurchaseOrder,
             emailBodyPurchaseOrder: emailBodyPurchaseOrder,
             enablePortalPassword: enablePortalPassword,
+            enablePortalKeyLogin: enablePortalKeyLogin,
+            portalLinkOtpAfterDays: portalLinkOtpAfterDays,
             signatureOnPdf: signatureOnPdf,
             enableEmailMarkup: enableEmailMarkup,
             showAcceptInvoiceTerms: showAcceptInvoiceTerms,

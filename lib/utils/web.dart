@@ -83,6 +83,33 @@ class WebUtils {
     web.window.location.reload();
   }
 
+  /// Opens an empty tab now, while the tap still counts as a user gesture,
+  /// for a URL that is only known after a request. Returns a function that
+  /// sends the tab to a URL, or closes it when given null; it does nothing
+  /// once the user has closed the tab. Returns null when the browser blocked
+  /// the tab.
+  static void Function(String? url)? openBlankWindow() {
+    final pending = web.window.open('', '_blank');
+    if (pending == null) {
+      return null;
+    }
+
+    // The page opened in it must not reach back into the app.
+    pending.opener = null;
+
+    return (String? url) {
+      if (pending.closed) {
+        return;
+      }
+
+      if (url == null) {
+        pending.close();
+      } else {
+        pending.location.href = url;
+      }
+    };
+  }
+
   // ---------------------------------------------------------------------------
   // HTML View Registration
   // ---------------------------------------------------------------------------

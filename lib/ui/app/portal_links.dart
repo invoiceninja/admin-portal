@@ -4,7 +4,7 @@ import 'package:flutter_styled_toast/flutter_styled_toast.dart';
 import 'package:invoiceninja_flutter/data/models/client_model.dart';
 import 'package:invoiceninja_flutter/ui/app/icon_text.dart';
 import 'package:invoiceninja_flutter/utils/localization.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:invoiceninja_flutter/utils/portal.dart';
 
 enum PortalLinkStyle { buttons, dropdown }
 
@@ -15,6 +15,9 @@ class PortalLinks extends StatelessWidget {
     required this.copyLink,
     required this.client,
     this.style,
+    this.entity,
+    this.invitationKey,
+    this.contactKey,
   }) : super(key: key);
 
   final String viewLink;
@@ -22,20 +25,26 @@ class PortalLinks extends StatelessWidget {
   final ClientEntity? client;
   final PortalLinkStyle? style;
 
+  /// For a document's invitation: the entity type (`invoice`, `quote`, …)
+  /// and the invitation's key.
+  final String? entity;
+  final String? invitationKey;
+
+  /// For a contact: the contact's key.
+  final String? contactKey;
+
   @override
   Widget build(BuildContext context) {
     final localization = AppLocalization.of(context);
 
-    var viewLinkWithHash = viewLink;
-    if (!viewLink.contains('?')) {
-      viewLinkWithHash += '?';
-    }
-    if (client != null) {
-      viewLinkWithHash += '&client_hash=${client!.clientHash}';
-    }
-
     final viewLinkPressed = () {
-      launchUrl(Uri.parse(viewLinkWithHash));
+      viewPortalAsContact(
+        context,
+        entity: entity,
+        invitationKey: invitationKey,
+        contactKey: contactKey,
+        fallbackUrl: legacyPortalUrl(viewLink, clientHash: client?.clientHash),
+      );
     };
 
     final copyLinkPressed = () {

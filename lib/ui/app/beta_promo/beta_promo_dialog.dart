@@ -636,13 +636,13 @@ class _BetaPromoDialogState extends State<BetaPromoDialog> {
   }) {
     final padding = isWide ? 32.0 : 22.0;
     final String title;
-    final String? subtitle;
+    final String subtitle;
     final List<Widget> body;
 
     switch (_step) {
       case _Step.pitch:
         title = _text(BetaStr.moveTitle);
-        subtitle = null;
+        subtitle = _text(BetaStr.legacyNotice);
         body = _pitch(palette);
         break;
       case _Step.signIn:
@@ -696,17 +696,15 @@ class _BetaPromoDialogState extends State<BetaPromoDialog> {
                           letterSpacing: -.3,
                         ),
                       ),
-                      if (subtitle != null) ...[
-                        SizedBox(height: 10),
-                        Text(
-                          subtitle,
-                          style: TextStyle(
-                            color: palette.muted,
-                            fontSize: 14.5,
-                            height: 1.4,
-                          ),
+                      SizedBox(height: 10),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          color: palette.muted,
+                          fontSize: 14.5,
+                          height: 1.4,
                         ),
-                      ],
+                      ),
                       SizedBox(height: 20),
                       ...body,
                     ],

@@ -102,6 +102,7 @@ class _VendorViewDetailsState extends State<VendorViewDetails> {
               viewLink: contact.silentLink,
               copyLink: contact.link,
               client: null,
+              contactKey: contact.portalContactKey,
             ),
             icon: Icons.email,
             title: contact.fullName.isEmpty

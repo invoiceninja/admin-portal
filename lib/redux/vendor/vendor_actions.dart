@@ -20,7 +20,7 @@ import 'package:invoiceninja_flutter/ui/app/forms/vendor_picker.dart';
 import 'package:invoiceninja_flutter/utils/completers.dart';
 import 'package:invoiceninja_flutter/utils/dialogs.dart';
 import 'package:invoiceninja_flutter/utils/localization.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:invoiceninja_flutter/utils/portal.dart';
 
 class ViewVendorList implements PersistUI {
   ViewVendorList({this.force = false, this.page = 0});
@@ -324,10 +324,17 @@ void handleVendorAction(
       editEntity(entity: vendor);
       break;
     case EntityAction.vendorPortal:
-      final contact = vendor.contacts.firstWhere((contact) {
-        return contact.link.isNotEmpty;
-      }, orElse: null);
-      launchUrl(Uri.parse(contact.silentLink));
+      final contacts = vendor.contacts.where(
+        (contact) => contact.link.isNotEmpty,
+      );
+      if (contacts.isNotEmpty) {
+        final contact = contacts.first;
+        viewPortalAsContact(
+          context,
+          contactKey: contact.portalContactKey,
+          fallbackUrl: contact.silentLink,
+        );
+      }
       break;
     case EntityAction.newPurchaseOrder:
       createEntity(

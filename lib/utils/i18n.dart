@@ -18,6 +18,24 @@ mixin LocalizationsProvider on LocaleCodeAware {
   static final Map<String, Map<String, String>> _localizedValues = {
     'en': {
       // STARTER: lang key - do not remove comment
+      'portal_links': 'Portal Links',
+      'contact_link_sign_in': 'Sign In With Contact Links',
+      'contact_link_sign_in_off_help':
+          'Client contact links and the portal button in emails open the sign-in page, and vendor contact links open an empty page. Document links still open the document.',
+      'contact_link_sign_in_on_help':
+          "Anyone with a contact's link can open their portal without signing in.",
+      'contact_link_sign_in_password_help':
+          'Client contacts still need the portal password. Vendor contact links open without signing in.',
+      'allow_contact_link_sign_in_warning':
+          "Anyone who gets a contact's link can open that portal and act as the contact: see invoices and payments, approve quotes and pay. Links get forwarded, and email security scanners and link trackers open and keep them.",
+      'email_code_older_links': 'Email a Code for Older Links',
+      'email_code_older_links_help':
+          "Invoice, quote, credit and recurring invoice links ask the contact for a one-time code sent to their email once they're this many days old. Links to documents that were never emailed always ask, and a contact with no email can't open them. View Portal still works for you.",
+      'email_code_after_days': 'After (days)',
+      'portal_open_failed': "Couldn't open the portal",
+      'portal_unreachable': "Couldn't reach the server. Try again.",
+      'portal_ready': 'The portal is ready.',
+      'open': 'Open',
       'documents_public_by_default': 'Documents public by default',
       'documents_public_by_default_help':
           'New attachments are visible to clients in the portal unless marked private',
@@ -132738,6 +132756,58 @@ mixin LocalizationsProvider on LocaleCodeAware {
   String get documentsPublicByDefaultHelp =>
       _localizedValues[localeCode]!['documents_public_by_default_help'] ??
       _localizedValues['en']!['documents_public_by_default_help']!;
+
+  String get portalLinks =>
+      _localizedValues[localeCode]!['portal_links'] ??
+      _localizedValues['en']!['portal_links']!;
+
+  String get contactLinkSignIn =>
+      _localizedValues[localeCode]!['contact_link_sign_in'] ??
+      _localizedValues['en']!['contact_link_sign_in']!;
+
+  String get contactLinkSignInOffHelp =>
+      _localizedValues[localeCode]!['contact_link_sign_in_off_help'] ??
+      _localizedValues['en']!['contact_link_sign_in_off_help']!;
+
+  String get contactLinkSignInOnHelp =>
+      _localizedValues[localeCode]!['contact_link_sign_in_on_help'] ??
+      _localizedValues['en']!['contact_link_sign_in_on_help']!;
+
+  String get contactLinkSignInPasswordHelp =>
+      _localizedValues[localeCode]!['contact_link_sign_in_password_help'] ??
+      _localizedValues['en']!['contact_link_sign_in_password_help']!;
+
+  String get allowContactLinkSignInWarning =>
+      _localizedValues[localeCode]!['allow_contact_link_sign_in_warning'] ??
+      _localizedValues['en']!['allow_contact_link_sign_in_warning']!;
+
+  String get emailCodeOlderLinks =>
+      _localizedValues[localeCode]!['email_code_older_links'] ??
+      _localizedValues['en']!['email_code_older_links']!;
+
+  String get emailCodeOlderLinksHelp =>
+      _localizedValues[localeCode]!['email_code_older_links_help'] ??
+      _localizedValues['en']!['email_code_older_links_help']!;
+
+  String get emailCodeAfterDays =>
+      _localizedValues[localeCode]!['email_code_after_days'] ??
+      _localizedValues['en']!['email_code_after_days']!;
+
+  String get portalOpenFailed =>
+      _localizedValues[localeCode]!['portal_open_failed'] ??
+      _localizedValues['en']!['portal_open_failed']!;
+
+  String get portalUnreachable =>
+      _localizedValues[localeCode]!['portal_unreachable'] ??
+      _localizedValues['en']!['portal_unreachable']!;
+
+  String get portalReady =>
+      _localizedValues[localeCode]!['portal_ready'] ??
+      _localizedValues['en']!['portal_ready']!;
+
+  String get open =>
+      _localizedValues[localeCode]!['open'] ??
+      _localizedValues['en']!['open']!;
 
   // STARTER: lang field - do not remove comment
 

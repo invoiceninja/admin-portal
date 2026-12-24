@@ -6,7 +6,7 @@ class Constants {
 }
 
 // TODO remove version once #46609 is fixed
-const String kClientVersion = '5.0.206';
+const String kClientVersion = '5.0.207';
 const String kMinServerVersion = '5.0.4';
 
 const String kAppName = 'Invoice Ninja';
@@ -72,23 +72,25 @@ const bool kMovePromoPlayRefundLive = false;
 // sellsPlans()). True until the new app sells them in that store: then a free
 // plan's Upgrade opens the move prompt, and account management keeps only a
 // Restore purchases button. Google Play stopped in 5.0.206, the new Android
-// app selling from its launch (2026-12-01); the App Store follows once the new
-// Apple app is live
-const bool kSellsPlansOnApple = true;
+// app selling from its launch (2026-12-01), and the App Store in 5.0.207, which
+// is released there only once the new Apple app is live
+const bool kSellsPlansOnApple = false;
 const bool kSellsPlansOnAndroid = false;
 const String kBetaDemoUrl = 'https://hillelcoren.github.io/admin';
-// Our own download page per platform, so the store links can change after
-// this app stops getting releases: each page links that platform's listing of
-// the new app from launch day
-const String kMoveAppUrlIos = 'https://invoiceninja.com/apps/iphone-ipad/';
-const String kMoveAppUrlMac = 'https://invoiceninja.com/apps/mac/';
+// The new app's own App Store page, one listing for iPhone, iPad and Mac. The
+// iOS and macOS builds of this version go out only once it is live there
+const String kMoveAppUrlIos = 'https://apps.apple.com/app/id6778378660';
+const String kMoveAppUrlMac =
+    'https://apps.apple.com/app/id6778378660?platform=mac';
 // The new app's Play listing itself, now that it is live: on Android it opens
 // straight in the Play Store app. The referrer is Play Console's campaign tag,
 // so installs from this prompt show up in its acquisition report
 const String kMoveAppUrlAndroid =
     'https://play.google.com/store/apps/details?id=com.invoiceninja.admin'
     '&referrer=utm_source%3Dlegacy_app%26utm_medium%3Dmove_prompt';
-const String kMoveAppUrlWindows = 'https://invoiceninja.com/apps/windows/';
+// The new app's own Microsoft Store listing, live since 2026-12-04
+const String kMoveAppUrlWindows =
+    'https://apps.microsoft.com/detail/9ng93wnxn797';
 // Where the FOSS build, the one installed from F-Droid, points instead
 const String kBetaFDroidUrl =
     'https://f-droid.org/packages/com.invoiceninja.admin/';

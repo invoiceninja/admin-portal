@@ -12,7 +12,7 @@ import 'package:invoiceninja_flutter/main_app.dart';
 import 'package:invoiceninja_flutter/redux/document/document_actions.dart';
 import 'package:invoiceninja_flutter/ui/app/forms/decorated_form_field.dart';
 import 'package:invoiceninja_flutter/utils/formatting.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:invoiceninja_flutter/utils/portal.dart';
 
 // Project imports:
 import 'package:invoiceninja_flutter/data/models/models.dart';
@@ -589,13 +589,14 @@ void handleRecurringInvoiceAction(
       }
       break;
     case EntityAction.clientPortal:
-      var link = recurringInvoice.invitationSilentLink;
+      final link = recurringInvoice.invitationSilentLink;
       if (link.isNotEmpty) {
-        if (!link.contains('?')) {
-          link += '?';
-        }
-        link += '&client_hash=${client.clientHash}';
-        launchUrl(Uri.parse(link));
+        viewPortalAsContact(
+          context,
+          entity: recurringInvoice.entityType?.snakeCase,
+          invitationKey: recurringInvoice.invitationKey,
+          fallbackUrl: legacyPortalUrl(link, clientHash: client.clientHash),
+        );
       }
       break;
     case EntityAction.cloneToPurchaseOrder:

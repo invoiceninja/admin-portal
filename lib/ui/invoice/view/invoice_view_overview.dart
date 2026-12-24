@@ -140,6 +140,8 @@ class InvoiceOverview extends StatelessWidget {
           viewLink: invoice.invitationSilentLink,
           copyLink: invoice.invitationLink,
           client: client,
+          entity: invoice.entityType?.snakeCase,
+          invitationKey: invoice.invitationKey,
         ),
       ),
       ListDivider(),

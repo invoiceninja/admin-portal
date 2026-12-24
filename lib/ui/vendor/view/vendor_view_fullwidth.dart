@@ -358,6 +358,7 @@ class _VendorViewFullwidthState extends State<VendorViewFullwidth>
                               client: null,
                               viewLink: contact.silentLink,
                               copyLink: contact.link,
+                              contactKey: contact.portalContactKey,
                               style: PortalLinkStyle.dropdown,
                             ),
                           ],

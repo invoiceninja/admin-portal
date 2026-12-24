@@ -468,6 +468,7 @@ class _ClientViewFullwidthState extends State<ClientViewFullwidth>
                               client: client,
                               viewLink: contact.silentLink,
                               copyLink: contact.link,
+                              contactKey: contact.contactKey,
                               style: PortalLinkStyle.dropdown,
                             ),
                           ],

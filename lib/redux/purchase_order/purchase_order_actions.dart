@@ -20,7 +20,7 @@ import 'package:invoiceninja_flutter/utils/files.dart';
 import 'package:invoiceninja_flutter/utils/localization.dart';
 import 'package:invoiceninja_flutter/ui/app/entities/entity_actions_dialog.dart';
 import 'package:printing/printing.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:invoiceninja_flutter/utils/portal.dart';
 
 class ViewPurchaseOrderList implements PersistUI {
   ViewPurchaseOrderList({this.force = false, this.page = 0});
@@ -767,7 +767,12 @@ void handlePurchaseOrderAction(
       }
       break;
     case EntityAction.vendorPortal:
-      launchUrl(Uri.parse(purchaseOrder.invitationSilentLink));
+      viewPortalAsContact(
+        context,
+        entity: purchaseOrder.entityType?.snakeCase,
+        invitationKey: purchaseOrder.invitationKey,
+        fallbackUrl: purchaseOrder.invitationSilentLink,
+      );
       break;
     case EntityAction.sendEmail:
     case EntityAction.bulkSendEmail:

@@ -541,6 +541,12 @@ abstract class SettingsEntity
   @BuiltValueField(wireName: 'enable_client_portal_password')
   bool? get enablePortalPassword;
 
+  @BuiltValueField(wireName: 'enable_portal_key_login')
+  bool? get enablePortalKeyLogin;
+
+  @BuiltValueField(wireName: 'portal_link_otp_after_days')
+  int? get portalLinkOtpAfterDays;
+
   @BuiltValueField(wireName: 'signature_on_pdf')
   bool? get signatureOnPdf;
 

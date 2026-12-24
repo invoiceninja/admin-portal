@@ -17,7 +17,7 @@ import 'package:invoiceninja_flutter/redux/static/static_selectors.dart';
 import 'package:invoiceninja_flutter/ui/app/forms/client_picker.dart';
 import 'package:invoiceninja_flutter/ui/app/forms/dynamic_selector.dart';
 import 'package:invoiceninja_flutter/utils/dialogs.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:invoiceninja_flutter/utils/portal.dart';
 
 // Project imports:
 import 'package:invoiceninja_flutter/constants.dart';
@@ -368,13 +368,13 @@ void handleClientAction(
       break;
     case EntityAction.clientPortal:
       final contact = client.primaryContact;
-      var link = contact.silentLink;
+      final link = contact.silentLink;
       if (link.isNotEmpty) {
-        if (!link.contains('?')) {
-          link += '?';
-        }
-        link += '&client_hash=${client.clientHash}';
-        launchUrl(Uri.parse(link));
+        viewPortalAsContact(
+          context,
+          contactKey: contact.contactKey,
+          fallbackUrl: legacyPortalUrl(link, clientHash: client.clientHash),
+        );
       }
       break;
     case EntityAction.settings:

@@ -160,6 +160,17 @@ class _LoginState extends State<LoginView> {
   }
 
   void _submitSignUpForm() {
+    // An email signup is made in the web app, whose Cloudflare check keeps
+    // spam accounts out; the new account then logs in here.
+    if (_loginType == LOGIN_TYPE_EMAIL) {
+      _buttonController.reset();
+      launchUrl(
+        Uri.parse('$kAppReactUrl/#/register'),
+        mode: LaunchMode.externalApplication,
+      );
+      return;
+    }
+
     final isValid = _formKey.currentState!.validate();
     final localization = AppLocalization.of(context);
     final viewModel = widget.viewModel;
@@ -484,7 +495,8 @@ class _LoginState extends State<LoginView> {
                           ),
                           child: Column(
                             children: [
-                              if (_loginType == LOGIN_TYPE_EMAIL)
+                              if (_loginType == LOGIN_TYPE_EMAIL &&
+                                  !_createAccount)
                                 DecoratedFormField(
                                   controller: _emailController,
                                   keyboardType: TextInputType.emailAddress,
@@ -496,7 +508,8 @@ class _LoginState extends State<LoginView> {
                                   autofillHints: [AutofillHints.username],
                                 ),
                               if (_loginType == LOGIN_TYPE_EMAIL &&
-                                  !_recoverPassword)
+                                  !_recoverPassword &&
+                                  !_createAccount)
                                 PasswordFormField(
                                   controller: _passwordController,
                                   newPassword: _createAccount,
@@ -530,7 +543,8 @@ class _LoginState extends State<LoginView> {
                                   validate: false,
                                   onSavePressed: (_) => _submitForm(),
                                 ),
-                              if (_createAccount)
+                              if (_createAccount &&
+                                  _loginType != LOGIN_TYPE_EMAIL)
                                 Padding(
                                   padding: EdgeInsets.only(top: 10),
                                   child: Column(

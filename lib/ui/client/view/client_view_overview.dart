@@ -183,6 +183,7 @@ class ClientOverview extends StatelessWidget {
             viewLink: contact.silentLink,
             copyLink: contact.link,
             client: client,
+            contactKey: contact.contactKey,
           ),
         ),
         ListDivider(),
