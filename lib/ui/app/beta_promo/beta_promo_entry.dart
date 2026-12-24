@@ -99,7 +99,12 @@ class BetaPromoDashboardCard extends StatelessWidget {
                 children: [
                   Icon(Icons.rocket_launch, color: kBetaPromoBrandColor),
                   SizedBox(width: 12),
-                  Expanded(child: Text(strings.get(BetaStr.cardBody))),
+                  Expanded(
+                    child: Text(
+                      '${strings.get(BetaStr.legacyNotice)} '
+                      '${strings.get(BetaStr.cardBody)}',
+                    ),
+                  ),
                   SizedBox(width: 8),
                   Icon(Icons.chevron_right, color: Colors.grey),
                 ],
