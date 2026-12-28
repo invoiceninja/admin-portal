@@ -91,11 +91,13 @@ class AuthRepository {
     String? secret,
     String? platform,
     String? oneTimePassword,
+    Map<String, String> turnstile = const {},
   }) async {
     final credentials = {
       'email': email,
       'password': password,
       'one_time_password': oneTimePassword,
+      ...turnstile,
     };
 
     url = formatApiUrl(url) + '/login';
@@ -163,8 +165,9 @@ class AuthRepository {
     String? url,
     String? secret,
     String? platform,
+    Map<String, String> turnstile = const {},
   }) async {
-    final credentials = {'email': email};
+    final credentials = {'email': email, ...turnstile};
     url = formatApiUrl(url) + '/reset_password';
 
     return sendRequest(url: url, data: credentials);
