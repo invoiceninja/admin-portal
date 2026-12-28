@@ -24,6 +24,7 @@ import 'package:invoiceninja_flutter/ui/app/app_builder.dart';
 import 'package:invoiceninja_flutter/ui/auth/login_vm.dart';
 import 'package:invoiceninja_flutter/utils/formatting.dart';
 import 'package:invoiceninja_flutter/utils/strings.dart';
+import 'package:invoiceninja_flutter/utils/turnstile.dart';
 
 List<Middleware<AppState>> createStoreAuthMiddleware([
   AuthRepository repository = const AuthRepository(),
@@ -106,14 +107,17 @@ Middleware<AppState> _createLoginRequest(AuthRepository repository) {
   return (Store<AppState> store, dynamic dynamicAction, NextDispatcher next) {
     final action = dynamicAction as UserLoginRequest;
 
-    repository
-        .login(
-          email: action.email,
-          password: action.password,
-          url: action.url,
-          secret: action.secret,
-          platform: action.platform,
-          oneTimePassword: action.oneTimePassword,
+    sendWithTurnstile(
+          action.url,
+          (turnstile) => repository.login(
+            email: action.email,
+            password: action.password,
+            url: action.url,
+            secret: action.secret,
+            platform: action.platform,
+            oneTimePassword: action.oneTimePassword,
+            turnstile: turnstile,
+          ),
         )
         .then((data) {
           _saveAuthLocal(action.url);
@@ -372,11 +376,14 @@ Middleware<AppState> _createRecoverRequest(AuthRepository repository) {
   return (Store<AppState> store, dynamic dynamicAction, NextDispatcher next) {
     final action = dynamicAction as RecoverPasswordRequest;
 
-    repository
-        .recoverPassword(
-          email: action.email,
-          url: action.url,
-          secret: action.secret,
+    sendWithTurnstile(
+          action.url,
+          (turnstile) => repository.recoverPassword(
+            email: action.email,
+            url: action.url,
+            secret: action.secret,
+            turnstile: turnstile,
+          ),
         )
         .then((data) {
           store.dispatch(RecoverPasswordSuccess());
