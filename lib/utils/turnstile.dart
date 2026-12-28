@@ -158,7 +158,8 @@ class _TurnstileCheckState extends State<_TurnstileCheck> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_timer == null) {
-      _timer = Timer(const Duration(seconds: 10), () => widget.onDone(null));
+      // The page loads only now, and the first web view of a run is slow.
+      _timer = Timer(const Duration(seconds: 20), () => widget.onDone(null));
       _start();
     }
   }
@@ -181,6 +182,10 @@ class _TurnstileCheckState extends State<_TurnstileCheck> {
             },
           ),
         );
+      // Not on macOS, whose web view cannot.
+      if (isMobileOS()) {
+        controller.setBackgroundColor(Colors.transparent);
+      }
       controller
           .loadRequest(
             Uri.parse(kTurnstilePage).replace(
