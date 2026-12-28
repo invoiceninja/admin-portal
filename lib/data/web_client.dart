@@ -19,6 +19,7 @@ import 'package:invoiceninja_flutter/.env.dart';
 import 'package:invoiceninja_flutter/constants.dart';
 import 'package:invoiceninja_flutter/utils/formatting.dart';
 import 'package:invoiceninja_flutter/utils/strings.dart';
+import 'package:invoiceninja_flutter/utils/turnstile.dart';
 
 /// Set once one of our hosted servers says this version is no longer
 /// supported, which is how this app is retired in favor of the new one. The
@@ -285,11 +286,15 @@ class WebClient {
         Version.parse(kMinServerVersion)) {
       throw 'Error: server not supported, please update to the latest version [Current v$serverVersion < Minimum v$kMinServerVersion]';
     } else if (response.statusCode >= 400) {
-      throw _parseError(
+      final message = _parseError(
         response.statusCode,
         response.body,
         response.reasonPhrase,
       );
+      if (TurnstileRefused.isRefusal(response.statusCode, response.body)) {
+        throw TurnstileRefused(message);
+      }
+      throw message;
     }
   }
 
