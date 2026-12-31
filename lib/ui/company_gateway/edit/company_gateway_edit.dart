@@ -1,5 +1,6 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
+import 'package:flutter_redux/flutter_redux.dart';
 import 'package:invoiceninja_flutter/data/models/settings_model.dart';
 import 'package:invoiceninja_flutter/ui/app/autobill_dropdown_menu_item.dart';
 
@@ -12,6 +13,8 @@ import 'package:invoiceninja_flutter/constants.dart';
 import 'package:invoiceninja_flutter/data/models/company_gateway_model.dart';
 import 'package:invoiceninja_flutter/data/models/company_model.dart';
 import 'package:invoiceninja_flutter/data/models/entities.dart';
+import 'package:invoiceninja_flutter/redux/app/app_state.dart';
+import 'package:invoiceninja_flutter/redux/auth/auth_actions.dart';
 import 'package:invoiceninja_flutter/redux/static/static_selectors.dart';
 import 'package:invoiceninja_flutter/ui/app/buttons/elevated_button.dart';
 import 'package:invoiceninja_flutter/ui/app/edit_scaffold.dart';
@@ -25,9 +28,11 @@ import 'package:invoiceninja_flutter/ui/app/forms/learn_more.dart';
 import 'package:invoiceninja_flutter/ui/app/help_text.dart';
 import 'package:invoiceninja_flutter/ui/app/icon_text.dart';
 import 'package:invoiceninja_flutter/ui/app/invoice/tax_rate_dropdown.dart';
+import 'package:invoiceninja_flutter/ui/app/loading_indicator.dart';
 import 'package:invoiceninja_flutter/ui/app/scrollable_listview.dart';
 import 'package:invoiceninja_flutter/ui/company_gateway/edit/company_gateway_edit_vm.dart';
 import 'package:invoiceninja_flutter/utils/completers.dart';
+import 'package:invoiceninja_flutter/utils/dialogs.dart';
 import 'package:invoiceninja_flutter/utils/formatting.dart';
 import 'package:invoiceninja_flutter/utils/localization.dart';
 import 'package:invoiceninja_flutter/utils/platforms.dart';
@@ -54,6 +59,7 @@ class _CompanyGatewayEditState extends State<CompanyGatewayEdit>
 
   // ignore: unused_field
   String _gatewayTypeId = '';
+  bool _isConfigBlank = false;
 
   @override
   void initState() {
@@ -175,7 +181,14 @@ class _CompanyGatewayEditState extends State<CompanyGatewayEdit>
                         );
                       },
                     ),
-                  if (state.isHosted &
+                  if (companyGateway.isConfigWithheld && !_isConfigBlank)
+                    GatewayConfigLoader(
+                      key: ValueKey('__load_${companyGateway.id}__'),
+                      viewModel: viewModel,
+                      onBlankConfig: () =>
+                          setState(() => _isConfigBlank = true),
+                    )
+                  else if (state.isHosted &
                       connectGateways.contains(companyGateway.gatewayId))
                     if (companyGateway.isNew ||
                         (companyGateway.gatewayId == kGatewayStripeConnect &&
@@ -612,6 +625,121 @@ class CardListTile extends StatelessWidget {
             ? companyGateway.addCard(cardType)
             : companyGateway.removeCard(cardType),
       ),
+    );
+  }
+}
+
+/// Stands in for the credentials of a saved gateway until its config has been
+/// loaded. The password is only asked for once the button is pressed.
+class GatewayConfigLoader extends StatefulWidget {
+  const GatewayConfigLoader({
+    Key? key,
+    required this.viewModel,
+    required this.onBlankConfig,
+  }) : super(key: key);
+
+  final CompanyGatewayEditVM viewModel;
+
+  /// The server was asked for the config, and there isn't any
+  final VoidCallback onBlankConfig;
+
+  @override
+  _GatewayConfigLoaderState createState() => _GatewayConfigLoaderState();
+}
+
+class _GatewayConfigLoaderState extends State<GatewayConfigLoader> {
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load(isPressed: false);
+  }
+
+  Future<void> _load({
+    required bool isPressed,
+    String? password,
+    String? idToken,
+  }) async {
+    final hasPassword =
+        (password ?? '').isNotEmpty || (idToken ?? '').isNotEmpty;
+
+    if (!_isLoading) {
+      setState(() => _isLoading = true);
+    }
+
+    try {
+      final config = await widget.viewModel.loadConfig(
+        password: password,
+        idToken: idToken,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      if (hasPassword) {
+        StoreProvider.of<AppState>(context).dispatch(UserVerifiedPassword());
+      }
+
+      if (['', '{}', '[]'].contains(config.trim())) {
+        widget.onBlankConfig();
+      }
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() => _isLoading = false);
+
+      if ('$error'.startsWith('412')) {
+        StoreProvider.of<AppState>(context).dispatch(UserUnverifiedPassword());
+
+        if (isPressed && !hasPassword) {
+          passwordCallback(
+            context: context,
+            callback: (password, idToken) {
+              if (mounted) {
+                _load(isPressed: true, password: password, idToken: idToken);
+              }
+            },
+          );
+          return;
+        }
+      }
+
+      if (isPressed) {
+        showErrorDialog(message: '$error');
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localization = AppLocalization.of(context)!;
+
+    if (_isLoading) {
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: LoadingIndicator(height: 100),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Text(
+            '${localization.credentials}: ${localization.hidden}',
+            textAlign: TextAlign.center,
+          ),
+        ),
+        AppButton(
+          label: localization.show.toUpperCase(),
+          onPressed: () => _load(isPressed: true),
+        ),
+      ],
     );
   }
 }

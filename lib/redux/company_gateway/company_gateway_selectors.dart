@@ -188,8 +188,7 @@ CompanyGatewayEntity? getUnconnectedStripeAccount(AppState state) {
 
   state.companyGatewayState.map.forEach((id, gateway) {
     if (gateway.gatewayId == kGatewayStripeConnect && gateway.isActive) {
-      final accountId = (gateway.parsedConfig!['account_id'] ?? '').toString();
-      if (accountId.isEmpty) {
+      if (!gateway.isConnected) {
         unconnectedGateway = gateway;
       }
     }

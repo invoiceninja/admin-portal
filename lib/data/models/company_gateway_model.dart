@@ -203,20 +203,36 @@ abstract class CompanyGatewayEntity extends Object
 
   String get label;
 
-  Map<String, dynamic>? get parsedConfig =>
-      config.isEmpty ? <String, dynamic>{} : jsonDecode(config);
+  Map<String, dynamic>? get parsedConfig {
+    if (config.trim().isEmpty) {
+      return <String, dynamic>{};
+    }
+
+    final dynamic decoded = jsonDecode(config);
+
+    // An empty PHP array is encoded as a list
+    return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+  }
+
+  /// The server sends the config only when it's asked for by itself, anywhere
+  /// else it's blank. A saved gateway with a blank config is one we don't know
+  /// the config of, not one without any.
+  bool get isConfigWithheld => !isNew && parsedConfig!.isEmpty;
 
   FeesAndLimitsSettings getSettingsForGatewayTypeId(String? gatewayTypeId) =>
       feesAndLimitsMap[gatewayTypeId] ?? FeesAndLimitsSettings();
 
   @override
-  String get listDisplayName =>
-      (gatewayId == kGatewayCustom ? parsedConfig!['name'] : label) ?? label;
+  String get listDisplayName {
+    final name = isCustom ? '${parsedConfig!['name'] ?? ''}' : '';
+
+    return name.isEmpty ? label : name;
+  }
 
   bool get isCustom => gatewayId == kGatewayCustom;
 
   bool get isConnected {
-    if (gatewayId != kGatewayStripeConnect) {
+    if (gatewayId != kGatewayStripeConnect || isConfigWithheld) {
       return true;
     }
 
@@ -237,6 +253,11 @@ abstract class CompanyGatewayEntity extends Object
     final updatedConfig = parsedConfig;
     if (value.runtimeType == String && value == '') {
       updatedConfig!.remove(field);
+      if (updatedConfig.isEmpty && !isNew) {
+        // Keep one key so clearing every field isn't taken for a withheld
+        // config, the server blanks the fields which aren't sent
+        updatedConfig[field] = '';
+      }
     } else {
       updatedConfig![field] = value;
     }

@@ -17,6 +17,7 @@ import 'package:invoiceninja_flutter/ui/app/pinput.dart';
 import 'package:invoiceninja_flutter/utils/dialogs.dart';
 import 'package:invoiceninja_flutter/utils/formatting.dart';
 import 'package:invoiceninja_flutter/utils/localization.dart';
+import 'package:invoiceninja_flutter/utils/turnstile.dart';
 
 class AccountSmsVerification extends StatefulWidget {
   const AccountSmsVerification();
@@ -222,11 +223,16 @@ class _UserSmsVerificationState extends State<UserSmsVerification> {
       _isLoading = true;
     });
 
-    _webClient
-        .post(
-          '$url/sms_reset',
-          credentials.token,
-          data: json.encode({'email': widget.email ?? state.user.email}),
+    sendWithTurnstile<dynamic>(
+          url,
+          (turnstile) => _webClient.post(
+            '$url/sms_reset',
+            credentials.token,
+            data: json.encode({
+              'email': widget.email ?? state.user.email,
+              ...turnstile,
+            }),
+          ),
         )
         .then((dynamic data) {
           setState(() {
@@ -264,14 +270,17 @@ class _UserSmsVerificationState extends State<UserSmsVerification> {
       _isLoading = true;
     });
 
-    _webClient
-        .post(
+    sendWithTurnstile<dynamic>(
           url,
-          credentials.token,
-          data: json.encode({
-            'code': _code,
-            'email': widget.email ?? state.user.email,
-          }),
+          (turnstile) => _webClient.post(
+            url,
+            credentials.token,
+            data: json.encode({
+              'code': _code,
+              'email': widget.email ?? state.user.email,
+              ...turnstile,
+            }),
+          ),
         )
         .then((dynamic data) {
           setState(() {
