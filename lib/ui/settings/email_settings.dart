@@ -265,7 +265,8 @@ class _EmailSettingsState extends State<EmailSettings> {
       _revealed.toStored(controller, controller.text.trim());
 
   /// The eye on a field the server sent a masked value for. Only the company's
-  /// own values can be loaded, not those of a group or a client.
+  /// own settings can be loaded, not those of a group or a client, nor the SMTP
+  /// login, which the server never sends.
   IconButton? _revealButton(
     TextEditingController controller,
     List<String> path,
@@ -745,9 +746,6 @@ class _EmailSettingsState extends State<EmailSettings> {
                   label: localization.username,
                   controller: _smtpUsernameController,
                   inputFormatters: const [MaskedValueFormatter()],
-                  suffixIconButton: _revealButton(_smtpUsernameController, [
-                    'smtp_username',
-                  ]),
                   keyboardType: TextInputType.text,
                   onSavePressed: _onSavePressed,
                   validator: (value) => value.trim().isEmpty
@@ -756,15 +754,9 @@ class _EmailSettingsState extends State<EmailSettings> {
                 ),
                 DecoratedFormField(
                   label: localization.password,
-                  obscureText: !_revealed.isRevealed(
-                    _smtpPasswordController,
-                    _smtpPasswordController.text,
-                  ),
+                  obscureText: true,
                   controller: _smtpPasswordController,
                   inputFormatters: const [MaskedValueFormatter()],
-                  suffixIconButton: _revealButton(_smtpPasswordController, [
-                    'smtp_password',
-                  ]),
                   keyboardType: TextInputType.text,
                   onSavePressed: _onSavePressed,
                   validator: (value) => value.trim().isEmpty
