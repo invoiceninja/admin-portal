@@ -283,6 +283,45 @@ void main() {
       }, () => MockClient((_) async => _answer(404, {'message': 'Missing'})));
     });
 
+    testWidgets('the SMTP login has no eye: the server never sends it', (
+      tester,
+    ) async {
+      useDesktop(tester);
+      final smtp = company.rebuild(
+        (b) => b
+          ..smtpUsername = '********'
+          ..smtpPassword = '********'
+          ..settings.emailSendingMethod =
+              SettingsEntity.EMAIL_SENDING_METHOD_SMTP,
+      );
+      final store = _store(company: smtp);
+      store.dispatch(
+        ViewSettings(company: smtp, section: kSettingsEmailSettings),
+      );
+      await _pump(tester, store, const EmailSettingsScreen());
+      await tester.pumpAndSettle();
+
+      final password = find.byKey(const ValueKey<String?>('Password'));
+      await tester.ensureVisible(password);
+      expect(find.byIcon(Icons.visibility), findsNothing);
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: password,
+                matching: find.byType(EditableText),
+              ),
+            )
+            .obscureText,
+        isTrue,
+      );
+      await tester.enterText(password, 'hunter2hunter2');
+      expect(
+        store.state.uiState.settingsUIState.company.smtpPassword,
+        'hunter2hunter2',
+      );
+    });
+
     testWidgets('a group starts empty, with no eye', (tester) async {
       await open(
         tester,

@@ -39,6 +39,12 @@ class MaskedValueFormatter extends TextInputFormatter {
       return newValue;
     }
 
+    // All of it replaced at once, wherever the cursor was, as a password
+    // manager does.
+    if (!newValue.text.contains('*')) {
+      return newValue;
+    }
+
     final selection = oldValue.selection;
     final start = selection.isValid ? selection.start : oldValue.text.length;
     final selected = selection.isValid ? selection.end - selection.start : 0;

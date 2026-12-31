@@ -680,7 +680,7 @@ class _GatewayConfigLoaderState extends State<GatewayConfigLoader> {
         StoreProvider.of<AppState>(context).dispatch(UserVerifiedPassword());
       }
 
-      if (['', '{}', '[]'].contains(config.trim())) {
+      if (['', '{}', '[]', 'null'].contains(config.trim())) {
         widget.onBlankConfig();
       }
     } catch (error) {

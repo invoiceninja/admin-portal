@@ -40,6 +40,16 @@ void main() {
       );
     });
 
+    test('a password manager can put a whole value in', () {
+      for (final value in ['hunter2', 'hunter2hunter2']) {
+        expect(_edit(_mask, atEnd, value), value);
+        expect(
+          _edit(_mask, const TextSelection.collapsed(offset: 0), value),
+          value,
+        );
+      }
+    });
+
     test('a pasted value keeps its own asterisks', () {
       expect(_edit(_mask, all, 'a*b'), 'a*b');
       expect(_edit(_mask, atEnd, '${_mask}a*b'), 'a*b');
