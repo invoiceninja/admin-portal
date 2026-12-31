@@ -54,7 +54,8 @@ const String kWindowsUrl =
 
 // The new app, promoted from lib/ui/app/beta_promo while this one is retired
 const bool kBetaPromoEnabled = true;
-const bool kBetaPromoEnabledOnApple = true;
+// Off until the new app is live on the App Store: its page doesn't exist yet
+const bool kBetaPromoEnabledOnApple = false;
 const bool kBetaPromoEnabledOnAndroid = true;
 // This app gets no further web releases
 const bool kBetaPromoEnabledOnWeb = false;
@@ -73,13 +74,13 @@ const bool kMovePromoPlayRefundLive = false;
 // sellsPlans()). True until the new app sells them in that store: then a free
 // plan's Upgrade opens the move prompt, and account management keeps only a
 // Restore purchases button. Google Play stopped in 5.0.206, the new Android
-// app selling from its launch (2026-12-01), and the App Store in 5.0.207, which
-// is released there only once the new Apple app is live
-const bool kSellsPlansOnApple = false;
+// app selling from its launch (2026-12-01). The App Store stops together with
+// kBetaPromoEnabledOnApple turning on
+const bool kSellsPlansOnApple = true;
 const bool kSellsPlansOnAndroid = false;
 const String kBetaDemoUrl = 'https://hillelcoren.github.io/admin';
-// The new app's own App Store page, one listing for iPhone, iPad and Mac. The
-// iOS and macOS builds of this version go out only once it is live there
+// The new app's own App Store page, one listing for iPhone, iPad and Mac. Shown
+// only while kBetaPromoEnabledOnApple is on
 const String kMoveAppUrlIos = 'https://apps.apple.com/app/id6778378660';
 const String kMoveAppUrlMac =
     'https://apps.apple.com/app/id6778378660?platform=mac';
