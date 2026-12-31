@@ -16,6 +16,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:invoiceninja_flutter/constants.dart';
 import 'package:invoiceninja_flutter/data/models/models.dart';
 import 'package:invoiceninja_flutter/redux/app/app_state.dart';
+import 'package:invoiceninja_flutter/redux/auth/auth_actions.dart';
 import 'package:invoiceninja_flutter/redux/settings/settings_actions.dart';
 import 'package:invoiceninja_flutter/redux/user/user_selectors.dart';
 import 'package:invoiceninja_flutter/ui/app/edit_scaffold.dart';
@@ -27,6 +28,7 @@ import 'package:invoiceninja_flutter/ui/app/forms/decorated_form_field.dart';
 import 'package:invoiceninja_flutter/ui/app/forms/dynamic_selector.dart';
 import 'package:invoiceninja_flutter/ui/settings/email_settings_vm.dart';
 import 'package:invoiceninja_flutter/utils/localization.dart';
+import 'package:invoiceninja_flutter/utils/masked_value.dart';
 import 'package:invoiceninja_flutter/utils/platforms.dart';
 
 class EmailSettings extends StatefulWidget {
@@ -68,6 +70,11 @@ class _EmailSettingsState extends State<EmailSettings> {
   final _sesFromAddressController = TextEditingController();
 
   List<TextEditingController> _controllers = [];
+
+  final _revealed = RevealedValues<TextEditingController>();
+  Map<String, dynamic>? _revealedCompany;
+  bool _canReveal = true;
+  bool _isRevealing = false;
 
   @override
   void initState() {
@@ -126,18 +133,39 @@ class _EmailSettingsState extends State<EmailSettings> {
     _bccEmailController.text = settings.bccEmail ?? '';
     _emailStyleCustomController.text = settings.emailStyleCustom ?? '';
     _emailSignatureController.text = settings.emailSignature ?? '';
-    _postmarkSecretController.text = settings.postmarkSecret ?? '';
+    _postmarkSecretController.text = _shownValue(
+      _postmarkSecretController,
+      settings.postmarkSecret ?? '',
+    );
     _customSendingEmailController.text = settings.customSendingEmail ?? '';
-    _brevoSecretController.text = settings.brevoSecret ?? '';
-    _mailgunSecretController.text = settings.mailgunSecret ?? '';
+    _brevoSecretController.text = _shownValue(
+      _brevoSecretController,
+      settings.brevoSecret ?? '',
+    );
+    _mailgunSecretController.text = _shownValue(
+      _mailgunSecretController,
+      settings.mailgunSecret ?? '',
+    );
     _mailgunDomainController.text = settings.mailgunDomain ?? '';
     _smtpHostController.text = company.smtpHost;
     _smtpPortController.text = company.smtpPort.toString();
-    _smtpUsernameController.text = company.smtpUsername;
-    _smtpPasswordController.text = company.smtpPassword;
+    _smtpUsernameController.text = _shownValue(
+      _smtpUsernameController,
+      company.smtpUsername,
+    );
+    _smtpPasswordController.text = _shownValue(
+      _smtpPasswordController,
+      company.smtpPassword,
+    );
     _smtpLocalDomainController.text = company.smtpLocalDomain;
-    _sesSecretKeyController.text = settings.sesSecretKey ?? '';
-    _sesAccessKeyController.text = settings.sesAccessKey ?? '';
+    _sesSecretKeyController.text = _shownValue(
+      _sesSecretKeyController,
+      settings.sesSecretKey ?? '',
+    );
+    _sesAccessKeyController.text = _shownValue(
+      _sesAccessKeyController,
+      settings.sesAccessKey ?? '',
+    );
     _sesRegionController.text = settings.sesRegion ?? '';
     _sesTopicArnController.text = settings.sesTopicArn ?? '';
     _sesFromAddressController.text = settings.sesFromAddress ?? '';
@@ -156,13 +184,13 @@ class _EmailSettingsState extends State<EmailSettings> {
     final bccEmail = _bccEmailController.text.trim();
     final emailStyleCustom = _emailStyleCustomController.text.trim();
     final emailSignature = _emailSignatureController.text.trim();
-    final postmarkSecret = _postmarkSecretController.text.trim();
-    final brevoSecret = _brevoSecretController.text.trim();
-    final mailgunSecret = _mailgunSecretController.text.trim();
+    final postmarkSecret = _storedValue(_postmarkSecretController);
+    final brevoSecret = _storedValue(_brevoSecretController);
+    final mailgunSecret = _storedValue(_mailgunSecretController);
     final mailgunDomain = _mailgunDomainController.text.trim();
     final customSendingEmail = _customSendingEmailController.text.trim();
-    final sesSecretKey = _sesSecretKeyController.text.trim();
-    final sesAccessKey = _sesAccessKeyController.text.trim();
+    final sesSecretKey = _storedValue(_sesSecretKeyController);
+    final sesAccessKey = _storedValue(_sesAccessKeyController);
     final sesRegion = _sesRegionController.text.trim();
     final sesTopicArn = _sesTopicArnController.text.trim();
     final sesFromAddress = _sesFromAddressController.text.trim();
@@ -218,12 +246,148 @@ class _EmailSettingsState extends State<EmailSettings> {
       (b) => b
         ..smtpHost = _smtpHostController.text.trim()
         ..smtpPort = parseInt(_smtpPortController.text.trim())
-        ..smtpUsername = _smtpUsernameController.text.trim()
-        ..smtpPassword = _smtpPasswordController.text.trim()
+        ..smtpUsername = _storedValue(_smtpUsernameController)
+        ..smtpPassword = _storedValue(_smtpPasswordController)
         ..smtpLocalDomain = _smtpLocalDomainController.text.trim(),
     );
     if (company != viewModel.company) {
       viewModel.onCompanyChanged(company);
+    }
+  }
+
+  /// A group or a client can't have a masked value, it starts empty
+  String _shownValue(TextEditingController controller, String stored) =>
+      widget.viewModel.state.settingsUIState.isFiltered && isMaskedValue(stored)
+      ? ''
+      : _revealed.toText(controller, stored);
+
+  String _storedValue(TextEditingController controller) =>
+      _revealed.toStored(controller, controller.text.trim());
+
+  /// The eye on a field the server sent a masked value for. Only the company's
+  /// own values can be loaded, not those of a group or a client.
+  IconButton? _revealButton(
+    TextEditingController controller,
+    List<String> path,
+  ) {
+    final isRevealed = _revealed.isRevealed(controller, controller.text);
+
+    if (widget.viewModel.state.settingsUIState.isFiltered ||
+        (!isRevealed && !(_canReveal && isMaskedValue(controller.text)))) {
+      return null;
+    }
+
+    final localization = AppLocalization.of(context)!;
+
+    return IconButton(
+      tooltip: isRevealed ? localization.hide : localization.show,
+      icon: Icon(isRevealed ? Icons.visibility_off : Icons.visibility),
+      onPressed: _isRevealing
+          ? null
+          : () {
+              if (isRevealed) {
+                final mask = _revealed.maskOf(controller)!;
+                _revealed.hide(controller);
+                _showText(controller, mask);
+              } else if (_revealedCompany != null) {
+                _reveal(controller, path);
+              } else {
+                _loadRevealedCompany(controller, path);
+              }
+            },
+    );
+  }
+
+  void _reveal(TextEditingController controller, List<String> path) {
+    dynamic value = _revealedCompany;
+    for (final key in path) {
+      value = value is Map ? value[key] : null;
+    }
+
+    final mask = controller.text;
+    final text = '${value ?? ''}'.trim();
+
+    if (text.isEmpty || isMaskedValue(text) || !isMaskedValue(mask)) {
+      return;
+    }
+
+    _revealed.reveal(controller, mask: mask, value: text);
+    _showText(controller, text);
+  }
+
+  /// Changes what a field shows, without it counting as an edit
+  void _showText(TextEditingController controller, String text) {
+    controller.removeListener(_onChanged);
+    setState(() => controller.text = text);
+    controller.addListener(_onChanged);
+  }
+
+  Future<void> _loadRevealedCompany(
+    TextEditingController controller,
+    List<String> path, {
+    String? password,
+    String? idToken,
+  }) async {
+    final store = StoreProvider.of<AppState>(context);
+    final state = widget.viewModel.state;
+    final credentials = state.credentials;
+    final hasPassword =
+        (password ?? '').isNotEmpty || (idToken ?? '').isNotEmpty;
+
+    setState(() => _isRevealing = true);
+
+    try {
+      final dynamic response = await WebClient().post(
+        '${credentials.url}/companies/${state.company.id}/reveal_settings',
+        credentials.token,
+        password: password,
+        idToken: idToken,
+      );
+
+      if (hasPassword) {
+        store.dispatch(UserVerifiedPassword());
+      }
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() => _isRevealing = false);
+      _revealedCompany = response['data'];
+      _reveal(controller, path);
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _isRevealing = false;
+        // A server without the route
+        _canReveal = !'$error'.startsWith('404');
+      });
+
+      if ('$error'.startsWith('412')) {
+        store.dispatch(UserUnverifiedPassword());
+
+        if (!hasPassword) {
+          passwordCallback(
+            context: context,
+            callback: (password, idToken) {
+              if (mounted) {
+                _loadRevealedCompany(
+                  controller,
+                  path,
+                  password: password,
+                  idToken: idToken,
+                );
+              }
+            },
+          );
+          return;
+        }
+      }
+
+      showErrorDialog(message: '$error');
     }
   }
 
@@ -411,6 +575,11 @@ class _EmailSettingsState extends State<EmailSettings> {
                 DecoratedFormField(
                   label: localization.apiToken,
                   controller: _postmarkSecretController,
+                  inputFormatters: const [MaskedValueFormatter()],
+                  suffixIconButton: _revealButton(_postmarkSecretController, [
+                    'settings',
+                    'postmark_secret',
+                  ]),
                   keyboardType: TextInputType.text,
                   onSavePressed: _onSavePressed,
                   validator: (value) => value.trim().isEmpty
@@ -422,6 +591,11 @@ class _EmailSettingsState extends State<EmailSettings> {
                 DecoratedFormField(
                   label: localization.apiKey,
                   controller: _mailgunSecretController,
+                  inputFormatters: const [MaskedValueFormatter()],
+                  suffixIconButton: _revealButton(_mailgunSecretController, [
+                    'settings',
+                    'mailgun_secret',
+                  ]),
                   keyboardType: TextInputType.text,
                   onSavePressed: _onSavePressed,
                   validator: (value) => value.trim().isEmpty
@@ -463,6 +637,11 @@ class _EmailSettingsState extends State<EmailSettings> {
                 DecoratedFormField(
                   label: localization.secret,
                   controller: _brevoSecretController,
+                  inputFormatters: const [MaskedValueFormatter()],
+                  suffixIconButton: _revealButton(_brevoSecretController, [
+                    'settings',
+                    'brevo_secret',
+                  ]),
                   keyboardType: TextInputType.text,
                   onSavePressed: _onSavePressed,
                   validator: (value) => value.trim().isEmpty
@@ -474,6 +653,11 @@ class _EmailSettingsState extends State<EmailSettings> {
                 DecoratedFormField(
                   label: localization.secretKey,
                   controller: _sesSecretKeyController,
+                  inputFormatters: const [MaskedValueFormatter()],
+                  suffixIconButton: _revealButton(_sesSecretKeyController, [
+                    'settings',
+                    'ses_secret_key',
+                  ]),
                   keyboardType: TextInputType.text,
                   onSavePressed: _onSavePressed,
                   validator: (value) => value.trim().isEmpty
@@ -483,6 +667,11 @@ class _EmailSettingsState extends State<EmailSettings> {
                 DecoratedFormField(
                   label: localization.accessKey,
                   controller: _sesAccessKeyController,
+                  inputFormatters: const [MaskedValueFormatter()],
+                  suffixIconButton: _revealButton(_sesAccessKeyController, [
+                    'settings',
+                    'ses_access_key',
+                  ]),
                   keyboardType: TextInputType.text,
                   onSavePressed: _onSavePressed,
                   validator: (value) => value.trim().isEmpty
@@ -555,6 +744,10 @@ class _EmailSettingsState extends State<EmailSettings> {
                 DecoratedFormField(
                   label: localization.username,
                   controller: _smtpUsernameController,
+                  inputFormatters: const [MaskedValueFormatter()],
+                  suffixIconButton: _revealButton(_smtpUsernameController, [
+                    'smtp_username',
+                  ]),
                   keyboardType: TextInputType.text,
                   onSavePressed: _onSavePressed,
                   validator: (value) => value.trim().isEmpty
@@ -563,8 +756,15 @@ class _EmailSettingsState extends State<EmailSettings> {
                 ),
                 DecoratedFormField(
                   label: localization.password,
-                  obscureText: true,
+                  obscureText: !_revealed.isRevealed(
+                    _smtpPasswordController,
+                    _smtpPasswordController.text,
+                  ),
                   controller: _smtpPasswordController,
+                  inputFormatters: const [MaskedValueFormatter()],
+                  suffixIconButton: _revealButton(_smtpPasswordController, [
+                    'smtp_password',
+                  ]),
                   keyboardType: TextInputType.text,
                   onSavePressed: _onSavePressed,
                   validator: (value) => value.trim().isEmpty

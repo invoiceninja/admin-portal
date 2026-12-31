@@ -34,6 +34,27 @@ class CompanyGatewayRepository {
     return companyGatewayResponse.data;
   }
 
+  /// The gateway's config, which the other routes may leave blank. The server
+  /// can ask for the password first, with a 412.
+  Future<String> loadConfig(
+    Credentials credentials,
+    String entityId, {
+    String? password,
+    String? idToken,
+  }) async {
+    final dynamic response = await webClient.get(
+      '${credentials.url}/company_gateways/$entityId/edit',
+      credentials.token,
+      password: password,
+      idToken: idToken,
+    );
+
+    final CompanyGatewayItemResponse companyGatewayResponse = serializers
+        .deserializeWith(CompanyGatewayItemResponse.serializer, response)!;
+
+    return companyGatewayResponse.data.config;
+  }
+
   Future<BuiltList<CompanyGatewayEntity>> loadList(
     Credentials credentials,
   ) async {
@@ -90,11 +111,19 @@ class CompanyGatewayRepository {
     Credentials credentials,
     CompanyGatewayEntity companyGateway,
   ) async {
-    final data = serializers.serializeWith(
-      CompanyGatewayEntity.serializer,
-      companyGateway,
-    );
+    final data =
+        serializers.serializeWith(
+              CompanyGatewayEntity.serializer,
+              companyGateway,
+            )
+            as Map;
     dynamic response;
+
+    if (companyGateway.isConfigWithheld) {
+      // The server keeps the config it has when none is sent, a blank one
+      // replaces it
+      data.remove('config');
+    }
 
     if (companyGateway.isNew) {
       response = await webClient.post(
