@@ -59,7 +59,8 @@ const bool kBetaPromoEnabledOnAndroid = true;
 // This app gets no further web releases
 const bool kBetaPromoEnabledOnWeb = false;
 // The day this app stops being supported: the prompt counts down to it and
-// names it. Seven months after the new app went live on Google Play
+// names it, and from then on the prompt and the dashboard say it is no longer
+// supported. The app itself goes on working. Seven months after the new app went live on Google Play
 // (2026-12-01). The app is retired by the server
 // (x-minimum-client-version), never by this date.
 final DateTime kSunsetDate = DateTime(2027, 7, 1);

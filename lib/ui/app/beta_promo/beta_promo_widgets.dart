@@ -14,7 +14,9 @@ class BetaPromoPalette {
       muted = isDark ? const Color(0xFFA9ADB3) : const Color(0xFF5B6470),
       border = isDark ? const Color(0xFF393A3C) : const Color(0xFFE3E6EA),
       accent = isDark ? const Color(0xFF7DB6F2) : kBetaPromoBrandColor,
-      tint = kBetaPromoBrandColor.withValues(alpha: isDark ? .24 : .10);
+      tint = kBetaPromoBrandColor.withValues(alpha: isDark ? .24 : .10),
+      warning = isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E),
+      warningTint = isDark ? const Color(0xFF3D3114) : const Color(0xFFFEF3C7);
 
   final bool isDark;
   final Color surface;
@@ -23,6 +25,10 @@ class BetaPromoPalette {
   final Color border;
   final Color accent;
   final Color tint;
+
+  /// For saying the app is no longer supported
+  final Color warning;
+  final Color warningTint;
 }
 
 class BetaPromoPill extends StatelessWidget {
@@ -118,6 +124,74 @@ class BetaPromoFeatureRow extends StatelessWidget {
   }
 }
 
+/// Says this app is no longer supported, on the dashboard once it is. The
+/// whole box opens the move prompt.
+class BetaPromoEndedCard extends StatelessWidget {
+  const BetaPromoEndedCard({
+    Key? key,
+    required this.title,
+    required this.body,
+    required this.palette,
+    required this.onTap,
+  }) : super(key: key);
+
+  final String title;
+  final String body;
+  final BetaPromoPalette palette;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: palette.warningTint,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: palette.warning.withValues(alpha: .45)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, color: palette.warning),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: palette.text,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      body,
+                      style: TextStyle(
+                        color: palette.text,
+                        fontSize: 13.5,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8),
+              Icon(Icons.chevron_right, color: palette.warning),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A tinted box for something the user should read before they leave
 class BetaPromoNotice extends StatelessWidget {
   const BetaPromoNotice({
@@ -126,9 +200,11 @@ class BetaPromoNotice extends StatelessWidget {
     required this.text,
     required this.palette,
     this.action,
+    this.isWarning = false,
   }) : super(key: key);
 
   final IconData icon;
+  final bool isWarning;
   final String text;
   final BetaPromoPalette palette;
   final Widget? action;
@@ -138,13 +214,17 @@ class BetaPromoNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: palette.tint,
+        color: isWarning ? palette.warningTint : palette.tint,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: palette.accent),
+          Icon(
+            icon,
+            size: 18,
+            color: isWarning ? palette.warning : palette.accent,
+          ),
           SizedBox(width: 10),
           Expanded(
             child: Column(
