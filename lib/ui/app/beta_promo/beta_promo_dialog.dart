@@ -167,7 +167,7 @@ Future<void> showBetaPromoDialog({
       platform == BetaPlatform.android && !kBetaPromoEnabledOnAndroid
       ? null
       : platform;
-  final isAfterSunset = !DateTime.now().isBefore(kSunsetDate);
+  final isAfterSunset = isPastSunset(now: DateTime.now(), sunset: kSunsetDate);
 
   // Before anything is awaited, so it can't also open itself meanwhile
   controller.markShown();
@@ -313,6 +313,8 @@ class BetaPromoDialog extends StatefulWidget {
 
   /// [kSunsetDate], formatted
   final String sunsetDate;
+
+  /// The app is no longer supported, which is then what the prompt says first
   final bool isAfterSunset;
 
   /// A hosted plan someone pays for, the only one that carries over
@@ -641,7 +643,9 @@ class _BetaPromoDialogState extends State<BetaPromoDialog> {
 
     switch (_step) {
       case _Step.pitch:
-        title = _text(BetaStr.moveTitle);
+        title = widget.isAfterSunset
+            ? _text(BetaStr.endedTitle)
+            : _text(BetaStr.moveTitle);
         subtitle = _text(BetaStr.legacyNotice);
         body = _pitch(palette);
         break;
@@ -670,10 +674,17 @@ class _BetaPromoDialogState extends State<BetaPromoDialog> {
               children: [
                 Row(
                   children: [
-                    BetaPromoPill(
-                      label: _text(BetaStr.pillNew).toUpperCase(),
-                      palette: palette,
-                    ),
+                    if (widget.isAfterSunset && _step == _Step.pitch)
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        size: 26,
+                        color: palette.warning,
+                      )
+                    else
+                      BetaPromoPill(
+                        label: _text(BetaStr.pillNew).toUpperCase(),
+                        palette: palette,
+                      ),
                     Spacer(),
                     if (closeButton != null) closeButton,
                   ],
@@ -727,16 +738,29 @@ class _BetaPromoDialogState extends State<BetaPromoDialog> {
     );
   }
 
-  // The same four points every surface about the move makes, in this order
+  // The same four points every surface about the move makes, in this order.
+  // Once support has ended a warning comes first and using both goes.
   List<Widget> _pitch(BetaPromoPalette palette) {
     final isSelfHosted = widget.serverUrl.isNotEmpty;
-    final both =
-        (widget.isAfterSunset
-                ? _text(BetaStr.bothBodyAfter)
-                : _text(BetaStr.bothBody))
-            .replaceFirst(':date', widget.sunsetDate);
+    // What happens to the plan. A selfhosted server has no plan of ours, and
+    // a free or trial plan has nothing to carry over
+    final plan = [
+      if (!isSelfHosted && widget.hasPaidPlan) _text(BetaStr.planBody),
+      if (widget.showPlayRefund) _text(BetaStr.playRefund),
+    ];
 
     return [
+      if (widget.isAfterSunset) ...[
+        BetaPromoNotice(
+          icon: Icons.event_busy_outlined,
+          isWarning: true,
+          text: _text(
+            BetaStr.endedBody,
+          ).replaceFirst(':date', widget.sunsetDate),
+          palette: palette,
+        ),
+        SizedBox(height: 16),
+      ],
       // Shown before they leave for the store, they may not come back here
       if (widget.needsPassword) ...[
         _passwordNotice(palette),
@@ -764,21 +788,21 @@ class _BetaPromoDialogState extends State<BetaPromoDialog> {
         body: [
           _text(BetaStr.newAppBody),
           if (isSelfHosted) _text(BetaStr.newAppSelfHosted),
+          if (widget.isAfterSunset) ...plan,
         ].join(' '),
         palette: palette,
       ),
-      BetaPromoFeatureRow(
-        icon: Icons.compare_arrows,
-        title: _text(BetaStr.bothTitle),
-        body: [
-          both,
-          // A selfhosted server has no plan of ours, and a free or trial
-          // plan has nothing to carry over
-          if (!isSelfHosted && widget.hasPaidPlan) _text(BetaStr.planBody),
-          if (widget.showPlayRefund) _text(BetaStr.playRefund),
-        ].join(' '),
-        palette: palette,
-      ),
+      // No longer the advice once support has ended
+      if (!widget.isAfterSunset)
+        BetaPromoFeatureRow(
+          icon: Icons.compare_arrows,
+          title: _text(BetaStr.bothTitle),
+          body: [
+            _text(BetaStr.bothBody).replaceFirst(':date', widget.sunsetDate),
+            ...plan,
+          ].join(' '),
+          palette: palette,
+        ),
       BetaPromoFeatureRow(
         icon: Icons.chat_bubble_outline,
         title: _text(BetaStr.feedbackTitle),
