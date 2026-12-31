@@ -16,6 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:invoiceninja_flutter/constants.dart';
 import 'package:invoiceninja_flutter/data/models/company_gateway_model.dart';
 import 'package:invoiceninja_flutter/data/models/models.dart';
+import 'package:invoiceninja_flutter/data/repositories/company_gateway_repository.dart';
 import 'package:invoiceninja_flutter/data/web_client.dart';
 import 'package:invoiceninja_flutter/main_app.dart';
 import 'package:invoiceninja_flutter/redux/app/app_actions.dart';
@@ -61,6 +62,7 @@ class CompanyGatewayEditVM {
     required this.onCancelPressed,
     required this.isLoading,
     required this.onGatewaySignUpPressed,
+    required this.loadConfig,
   });
 
   factory CompanyGatewayEditVM.fromStore(Store<AppState> store) {
@@ -76,6 +78,21 @@ class CompanyGatewayEditVM {
       company: state.company,
       onChanged: (CompanyGatewayEntity companyGateway) {
         store.dispatch(UpdateCompanyGateway(companyGateway));
+      },
+      loadConfig: ({password, idToken}) async {
+        final config = await CompanyGatewayRepository().loadConfig(
+          state.credentials,
+          companyGateway.id,
+          password: password,
+          idToken: idToken,
+        );
+        store.dispatch(
+          LoadCompanyGatewayConfigSuccess(
+            companyGatewayId: companyGateway.id,
+            config: config,
+          ),
+        );
+        return config;
       },
       onCancelPressed: (BuildContext context) {
         createEntity(entity: CompanyGatewayEntity(), force: true);
@@ -213,4 +230,5 @@ class CompanyGatewayEditVM {
   final CompanyGatewayEntity? origCompanyGateway;
   final AppState state;
   final Function(String) onGatewaySignUpPressed;
+  final Future<String> Function({String? password, String? idToken}) loadConfig;
 }

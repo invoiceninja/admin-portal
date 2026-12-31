@@ -49,6 +49,18 @@ class UpdateCompanyGateway implements PersistUI {
   final CompanyGatewayEntity companyGateway;
 }
 
+/// The config of the gateway being edited has been loaded. It's only added to
+/// the copy in the form, and isn't a change made by the user.
+class LoadCompanyGatewayConfigSuccess {
+  LoadCompanyGatewayConfigSuccess({
+    required this.companyGatewayId,
+    required this.config,
+  });
+
+  final String companyGatewayId;
+  final String config;
+}
+
 class LoadCompanyGateway {
   LoadCompanyGateway({this.completer, this.companyGatewayId});
 
