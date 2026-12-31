@@ -26,7 +26,8 @@ enum BetaStr {
   newAppSelfHosted,
   bothTitle,
   bothBody,
-  bothBodyAfter,
+  endedTitle,
+  endedBody,
   planBody,
   upgradeNote,
   playRefund,
@@ -128,9 +129,10 @@ class BetaPromoStrings {
       BetaStr.newAppSelfHosted: 'Enter your server URL (and secret) again.',
       BetaStr.bothTitle: 'Use both side by side while you adjust',
       BetaStr.bothBody:
-          'Both apps work on the same account at the same time until :date, so you can switch at your own pace.',
-      BetaStr.bothBodyAfter:
-          'Support for this app ended on :date and it can stop working at any time, so switch as soon as you can.',
+          'Both apps work on the same account at the same time, so you can switch at your own pace. This app is supported until :date.',
+      BetaStr.endedTitle: 'This app is no longer supported',
+      BetaStr.endedBody:
+          'Support for this app ended on :date. It still works for now, but it can stop working at any time. Please switch to the new app.',
       BetaStr.planBody:
           'Your plan and subscription carry over; nothing to buy again.',
       BetaStr.upgradeNote: 'New plans are bought in the new Invoice Ninja app.',
@@ -210,9 +212,10 @@ class BetaPromoStrings {
       BetaStr.bothTitle:
           'Nutzen Sie beide parallel, während Sie sich umstellen',
       BetaStr.bothBody:
-          'Beide Apps funktionieren bis zum :date gleichzeitig mit demselben Konto, sodass Sie in Ihrem eigenen Tempo wechseln können.',
-      BetaStr.bothBodyAfter:
-          'Der Support für diese App endete am :date und sie kann jederzeit aufhören zu funktionieren. Wechseln Sie deshalb so bald wie möglich.',
+          'Beide Apps funktionieren gleichzeitig mit demselben Konto, sodass Sie in Ihrem eigenen Tempo wechseln können. Diese App wird bis zum :date unterstützt.',
+      BetaStr.endedTitle: 'Diese App wird nicht mehr unterstützt',
+      BetaStr.endedBody:
+          'Der Support für diese App endete am :date. Sie funktioniert vorerst weiter, kann aber jederzeit aufhören zu funktionieren. Bitte wechseln Sie zur neuen App.',
       BetaStr.planBody:
           'Ihr Tarif und Ihr Abonnement werden übernommen; Sie müssen nichts erneut kaufen.',
       BetaStr.upgradeNote:
@@ -298,9 +301,10 @@ class BetaPromoStrings {
       BetaStr.bothTitle:
           'Utilisez les deux en parallèle le temps de vous adapter',
       BetaStr.bothBody:
-          "Les deux applications fonctionnent avec le même compte en même temps jusqu'au :date, vous pouvez donc changer à votre rythme.",
-      BetaStr.bothBodyAfter:
-          'Le support de cette application a pris fin le :date et elle peut cesser de fonctionner à tout moment, alors changez dès que possible.',
+          "Les deux applications fonctionnent avec le même compte en même temps, vous pouvez donc changer à votre rythme. Cette application est prise en charge jusqu'au :date.",
+      BetaStr.endedTitle: "Cette application n'est plus prise en charge",
+      BetaStr.endedBody:
+          'La prise en charge de cette application a pris fin le :date. Elle fonctionne encore pour le moment, mais peut cesser de fonctionner à tout moment. Veuillez passer à la nouvelle application.',
       BetaStr.planBody:
           'Votre plan et votre abonnement sont conservés ; rien à racheter.',
       BetaStr.upgradeNote:
@@ -382,9 +386,10 @@ class BetaPromoStrings {
           'Vuelve a escribir la URL de tu servidor (y el secreto).',
       BetaStr.bothTitle: 'Usa ambas a la vez mientras te adaptas',
       BetaStr.bothBody:
-          'Las dos aplicaciones funcionan con la misma cuenta al mismo tiempo hasta el :date, así que puedes cambiar a tu ritmo.',
-      BetaStr.bothBodyAfter:
-          'El soporte de esta aplicación terminó el :date y puede dejar de funcionar en cualquier momento, así que cámbiate lo antes posible.',
+          'Las dos aplicaciones funcionan con la misma cuenta al mismo tiempo, así que puedes cambiar a tu ritmo. Esta aplicación tiene soporte hasta el :date.',
+      BetaStr.endedTitle: 'Esta aplicación ya no tiene soporte',
+      BetaStr.endedBody:
+          'El soporte de esta aplicación terminó el :date. Por ahora sigue funcionando, pero puede dejar de hacerlo en cualquier momento. Cámbiate a la nueva aplicación.',
       BetaStr.planBody:
           'Tu plan y tu suscripción se mantienen; no tienes que volver a comprar nada.',
       BetaStr.upgradeNote:
@@ -466,9 +471,10 @@ class BetaPromoStrings {
           "Inserisci di nuovo l'URL del server (e il secret).",
       BetaStr.bothTitle: 'Usale entrambe mentre ti abitui',
       BetaStr.bothBody:
-          'Entrambe le app funzionano con lo stesso account contemporaneamente fino al :date, così puoi passare alla nuova con i tuoi tempi.',
-      BetaStr.bothBodyAfter:
-          'Il supporto per questa app è terminato il :date e potrebbe smettere di funzionare in qualsiasi momento, quindi passa alla nuova il prima possibile.',
+          'Entrambe le app funzionano con lo stesso account contemporaneamente, così puoi passare alla nuova con i tuoi tempi. Questa app è supportata fino al :date.',
+      BetaStr.endedTitle: 'Questa app non è più supportata',
+      BetaStr.endedBody:
+          'Il supporto per questa app è terminato il :date. Per ora funziona ancora, ma potrebbe smettere di funzionare in qualsiasi momento. Passa alla nuova app.',
       BetaStr.planBody:
           'Il tuo piano e il tuo abbonamento restano validi; non devi acquistare nulla di nuovo.',
       BetaStr.upgradeNote:
@@ -551,9 +557,10 @@ class BetaPromoStrings {
       BetaStr.newAppSelfHosted: 'Vul je server-URL (en secret) opnieuw in.',
       BetaStr.bothTitle: 'Gebruik ze naast elkaar terwijl je went',
       BetaStr.bothBody:
-          'Beide apps werken tot :date tegelijk met hetzelfde account, dus je kunt in je eigen tempo overstappen.',
-      BetaStr.bothBodyAfter:
-          'De ondersteuning voor deze app is op :date gestopt en hij kan op elk moment ophouden met werken, dus stap zo snel mogelijk over.',
+          'Beide apps werken tegelijk met hetzelfde account, dus je kunt in je eigen tempo overstappen. Deze app wordt ondersteund tot :date.',
+      BetaStr.endedTitle: 'Deze app wordt niet meer ondersteund',
+      BetaStr.endedBody:
+          'De ondersteuning voor deze app is op :date gestopt. Hij werkt voorlopig nog, maar kan op elk moment ophouden met werken. Stap over op de nieuwe app.',
       BetaStr.planBody:
           'Je abonnement gaat mee; je hoeft niets opnieuw te kopen.',
       BetaStr.upgradeNote:
@@ -634,9 +641,10 @@ class BetaPromoStrings {
           'Informe novamente a URL do seu servidor (e o segredo).',
       BetaStr.bothTitle: 'Use os dois lado a lado enquanto se adapta',
       BetaStr.bothBody:
-          'Os dois apps funcionam na mesma conta ao mesmo tempo até :date, então você pode mudar no seu ritmo.',
-      BetaStr.bothBodyAfter:
-          'O suporte a este app terminou em :date e ele pode parar de funcionar a qualquer momento, então mude assim que puder.',
+          'Os dois apps funcionam na mesma conta ao mesmo tempo, então você pode mudar no seu ritmo. Este app tem suporte até :date.',
+      BetaStr.endedTitle: 'Este app não tem mais suporte',
+      BetaStr.endedBody:
+          'O suporte a este app terminou em :date. Ele ainda funciona por enquanto, mas pode parar de funcionar a qualquer momento. Mude para o novo app.',
       BetaStr.planBody:
           'Seu plano e sua assinatura continuam valendo; não é preciso comprar nada de novo.',
       BetaStr.upgradeNote:

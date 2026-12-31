@@ -23,6 +23,12 @@ int movePromptIntervalDays(int daysLeft) {
   return 7;
 }
 
+/// Whether [now] is on or after the day this app stops being supported. The
+/// app goes on working from then on, for as long as the server accepts it, and
+/// says it is no longer supported.
+bool isPastSunset({required DateTime now, required DateTime sunset}) =>
+    !_day(now).isBefore(_day(sunset));
+
 /// Whether the move prompt is due to show itself, counted in calendar days so
 /// "daily" means once a day whatever the time it was last shown
 bool isMovePromptDue({
@@ -39,6 +45,13 @@ bool isMovePromptDue({
 
   // A clock moved back past the last showing
   if (daysSince < 0) {
+    return true;
+  }
+
+  // The first launch after the sunset always says so, however recently the
+  // prompt counted down to it
+  if (isPastSunset(now: now, sunset: sunset) &&
+      !isPastSunset(now: lastShown, sunset: sunset)) {
     return true;
   }
 

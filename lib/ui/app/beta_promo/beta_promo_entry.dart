@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_redux/flutter_redux.dart';
 
 // Project imports:
+import 'package:invoiceninja_flutter/constants.dart';
 import 'package:invoiceninja_flutter/redux/app/app_state.dart';
 import 'package:invoiceninja_flutter/ui/app/beta_promo/beta_promo_controller.dart';
 import 'package:invoiceninja_flutter/ui/app/beta_promo/beta_promo_dialog.dart';
 import 'package:invoiceninja_flutter/ui/app/beta_promo/beta_promo_strings.dart';
 import 'package:invoiceninja_flutter/ui/app/beta_promo/beta_promo_widgets.dart';
+import 'package:invoiceninja_flutter/ui/app/beta_promo/move_support.dart';
 import 'package:invoiceninja_flutter/ui/app/form_card.dart';
 import 'package:invoiceninja_flutter/utils/platforms.dart';
 
@@ -71,9 +73,18 @@ class BetaPromoSidebarTile extends StatelessWidget {
 }
 
 /// The same way back on the dashboard, for the mobile layout where the
-/// sidebar is usually closed
+/// sidebar is usually closed. Once this app is no longer supported it says so
+/// instead, on every layout (see [showsOn]), and can't be dismissed.
 class BetaPromoDashboardCard extends StatelessWidget {
   const BetaPromoDashboardCard({Key? key}) : super(key: key);
+
+  static bool get _isEnded =>
+      isPastSunset(now: DateTime.now(), sunset: kSunsetDate);
+
+  /// Whether the dashboard has this card
+  static bool showsOn(BuildContext context, AppState state) =>
+      (isMobile(context) || _isEnded) &&
+      BetaPromoController.instance.showsEntryFor(state);
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +98,27 @@ class BetaPromoDashboardCard extends StatelessWidget {
         }
 
         final strings = BetaPromoStrings.of(state);
+
+        if (_isEnded) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            // Left to right in every locale, like the rest of the move copy
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: BetaPromoEndedCard(
+                title: strings.get(BetaStr.endedTitle),
+                body: strings
+                    .get(BetaStr.endedBody)
+                    .replaceFirst(
+                      ':date',
+                      formatMoveDate(kSunsetDate, strings),
+                    ),
+                palette: BetaPromoPalette(state.prefState.enableDarkMode),
+                onTap: () => showBetaPromoDialog(isManual: true),
+              ),
+            ),
+          );
+        }
 
         // One target with nothing else in the row, on a narrow phone buttons
         // would leave the sentence a few words per line
