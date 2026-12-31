@@ -28,6 +28,8 @@ class WebClient {
     String url,
     String? token, {
     bool rawResponse = false,
+    String? password,
+    String? idToken,
   }) async {
     if (Config.DEMO_MODE) {
       throw 'Server requests are not supported in the demo';
@@ -50,7 +52,7 @@ class WebClient {
     final client = http.Client();
     final http.Response response = await client.get(
       Uri.parse(url),
-      headers: _getHeaders(url, token),
+      headers: _getHeaders(url, token, password: password, idToken: idToken),
     );
     client.close();
 

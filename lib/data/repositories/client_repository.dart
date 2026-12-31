@@ -14,6 +14,7 @@ import 'package:invoiceninja_flutter/constants.dart';
 import 'package:invoiceninja_flutter/data/models/models.dart';
 import 'package:invoiceninja_flutter/data/models/serializers.dart';
 import 'package:invoiceninja_flutter/data/web_client.dart';
+import 'package:invoiceninja_flutter/utils/masked_value.dart';
 import 'package:invoiceninja_flutter/redux/app/app_state.dart';
 import 'package:invoiceninja_flutter/utils/serialization.dart';
 
@@ -131,7 +132,9 @@ class ClientRepository {
     ClientEntity client,
   ) async {
     client = client.rebuild((b) => b..documents.clear());
-    final data = serializers.serializeWith(ClientEntity.serializer, client);
+    final data =
+        serializers.serializeWith(ClientEntity.serializer, client) as Map;
+    data['settings'] = withoutMaskedSettings(data['settings'] as Map);
     dynamic response;
 
     if (client.isNew) {

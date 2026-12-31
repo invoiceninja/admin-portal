@@ -124,6 +124,18 @@ final editingReducer = combineReducers<CompanyGatewayEntity?>([
   ) {
     return action.companyGateway.rebuild((b) => b..isChanged = true);
   }),
+  TypedReducer<CompanyGatewayEntity?, LoadCompanyGatewayConfigSuccess>((
+    companyGateway,
+    action,
+  ) {
+    if (companyGateway == null ||
+        companyGateway.id != action.companyGatewayId ||
+        !companyGateway.isConfigWithheld) {
+      return companyGateway;
+    }
+
+    return companyGateway.rebuild((b) => b..config = action.config);
+  }),
   TypedReducer<CompanyGatewayEntity?, DiscardChanges>(_clearEditing),
 ]);
 

@@ -12,6 +12,7 @@ import 'package:invoiceninja_flutter/data/models/group_model.dart';
 import 'package:invoiceninja_flutter/data/models/models.dart';
 import 'package:invoiceninja_flutter/data/models/serializers.dart';
 import 'package:invoiceninja_flutter/data/web_client.dart';
+import 'package:invoiceninja_flutter/utils/masked_value.dart';
 import 'package:invoiceninja_flutter/redux/app/app_state.dart';
 
 class GroupRepository {
@@ -79,7 +80,9 @@ class GroupRepository {
     Credentials credentials,
     GroupEntity group,
   ) async {
-    final data = serializers.serializeWith(GroupEntity.serializer, group);
+    final data =
+        serializers.serializeWith(GroupEntity.serializer, group) as Map;
+    data['settings'] = withoutMaskedSettings(data['settings'] as Map);
     dynamic response;
 
     if (group.isNew) {
